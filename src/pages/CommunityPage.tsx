@@ -147,20 +147,20 @@ export default function CommunityPage() {
             <div className="absolute inset-0 opacity-[0.03] bg-[url('https://i.pinimg.com/736x/fa/79/0d/fa790deb7789e9bf7236d5777cc90618.jpg')] bg-cover bg-center grayscale mix-blend-multiply"></div>
             <div className="absolute top-0 left-0 w-full h-full bg-[repeating-linear-gradient(45deg,transparent,transparent_10px,rgba(0,0,0,0.02)_10px,rgba(0,0,0,0.02)_20px)] pointer-events-none"></div>
 
-            <div className="relative z-10 space-y-8 max-w-2xl bg-white p-8 md:p-12 border-4 border-black shadow-[20px_20px_0px_#ccff00]">
-              <div className="w-24 h-24 bg-red-600 border-4 border-black flex items-center justify-center mx-auto shadow-[8px_8px_0px_#000] animate-bounce">
-                <AlertTriangle className="w-12 h-12 text-white" />
+            <div className="relative z-10 space-y-4 md:space-y-8 max-w-2xl bg-white p-6 md:p-12 border-2 md:border-4 border-black shadow-[10px_10px_0px_#ccff00] md:shadow-[20px_20px_0px_#ccff00]">
+              <div className="w-16 h-16 md:w-24 md:h-24 bg-red-600 border-2 md:border-4 border-black flex items-center justify-center mx-auto shadow-[4px_4px_0px_#000] md:shadow-[8px_8px_0px_#000] animate-bounce">
+                <AlertTriangle className="w-8 h-8 md:w-12 md:h-12 text-white" />
               </div>
-              <h2 className="text-4xl md:text-6xl font-black italic tracking-tighter leading-none border-b-8 border-black pb-4 text-black">
+              <h2 className="text-2xl md:text-6xl font-black italic tracking-tighter leading-none border-b-4 md:border-b-8 border-black pb-2 md:pb-4 text-black">
                 {t("COMMUNITY UNDER MAINTENANCE", "المجتمع قيد التطوير")}
               </h2>
-              <p className="text-sm md:text-lg font-bold opacity-80 uppercase tracking-widest leading-relaxed text-black">
+              <p className="text-xs md:text-lg font-bold opacity-80 uppercase tracking-widest leading-relaxed text-black">
                 {t("We are currently upgrading the community area to bring you better security and faster trading. Please check back later!", "نحن نقوم حالياً بترقية وتحديث منطقة المجتمع لتوفير أمان أفضل وتجربة تبادل أسرع بين اللاعبين. نعتذر عن الإزعاج، يرجى العودة لاحقاً!")}
               </p>
-              <div className="pt-8">
-                <Link to="/" className="group inline-flex items-center gap-4 bg-black text-white px-10 py-5 font-black uppercase text-xl border-4 border-black shadow-[8px_8px_0px_#ff5e00] hover:bg-white hover:text-black hover:-translate-y-1 hover:shadow-[12px_12px_0px_#ccff00] transition-all">
+              <div className="pt-4 md:pt-8">
+                <Link to="/" className="group inline-flex items-center gap-2 md:gap-4 bg-black text-white px-6 md:px-10 py-3 md:py-5 font-black uppercase text-sm md:text-xl border-2 md:border-4 border-black shadow-[4px_4px_0px_#ff5e00] md:shadow-[8px_8px_0px_#ff5e00] hover:bg-white hover:text-black hover:-translate-y-1 hover:shadow-[8px_8px_0px_#ccff00] md:hover:shadow-[12px_12px_0px_#ccff00] transition-all">
                   {t("BACK TO STORE", "العودة للمتجر الرئيسي")}
-                  <ArrowRight className={`w-6 h-6 transition-transform group-hover:translate-x-1 ${lang === 'ar' ? 'rotate-180 group-hover:-translate-x-1 group-hover:translate-x-0' : ''}`} />
+                  <ArrowRight className={`w-4 h-4 md:w-6 md:h-6 transition-transform group-hover:translate-x-1 ${lang === 'ar' ? 'rotate-180 group-hover:-translate-x-1 group-hover:translate-x-0' : ''}`} />
                 </Link>
               </div>
             </div>

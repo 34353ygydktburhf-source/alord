@@ -1,47 +1,33 @@
-import React, { useLayoutEffect, useRef } from "react";
-import gsap from "gsap";
-import { Gamepad2, Zap, ArrowUpRight } from "lucide-react";
-import { BrutalButton } from "./BrutalButton";
-import { DrawSVG } from "./DrawSVG";
-import { useLang } from "./LangContext";
-import { BrutalFlag } from "./BrutalFlag";
-import { useSettings } from "./SettingsContext";
+import React, { useState, useEffect } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Link } from "react-router-dom";
+import { useLang } from "./LangContext";
+import { useBanners } from "./BannersContext";
+import { motion, AnimatePresence } from "framer-motion";
 
 export function Hero() {
-  const container = useRef<HTMLElement>(null);
-  const { t } = useLang();
-  const { settings } = useSettings();
+  const { lang, t } = useLang();
+  const { banners } = useBanners();
+  const [currentIndex, setCurrentIndex] = useState(0);
 
-  useLayoutEffect(() => {
-    const handleMouseMove = (e: MouseEvent) => {
-      const x = e.clientX / window.innerWidth - 0.5;
-      const y = e.clientY / window.innerHeight - 0.5;
-      gsap.to(".parallax-layer", { x: x * 50, y: y * 50, duration: 1 });
-      gsap.to(".parallax-layer-rev", { x: x * -40, y: y * -40, duration: 1 });
-    };
+  useEffect(() => {
+    if (banners.length === 0) return;
+    const interval = setInterval(() => {
+      setCurrentIndex(prev => (prev + 1) % banners.length);
+    }, 5000);
+    return () => clearInterval(interval);
+  }, [banners.length]);
 
-    const ctx = gsap.context(() => {
-      window.addEventListener("mousemove", handleMouseMove);
+  if (banners.length === 0) return null;
 
-      const tl = gsap.timeline();
-      tl.from(".hero-char", {
-        y: 200, rotate: 10, opacity: 0, stagger: 0.05, duration: 1, ease: "back.out(1.7)",
-      }).from(".hero-tag", {
-        scale: 0, rotation: -180, duration: 0.6, ease: "elastic.out(1, 0.5)",
-      }, "-=0.5");
-    }, container);
-
-    return () => {
-      window.removeEventListener("mousemove", handleMouseMove);
-      ctx.revert();
-    };
-  }, []);
+  const next = () => setCurrentIndex(prev => (prev + 1) % banners.length);
+  const prev = () => setCurrentIndex(prev => (prev - 1 + banners.length) % banners.length);
 
   return (
-    <section ref={container} className="relative min-h-screen flex items-center justify-center overflow-hidden" style={{ backgroundColor: "var(--c-bg)" }}>
+    <section className="relative pt-24 md:pt-32 pb-12 overflow-hidden bg-[var(--c-bg)]">
+      {/* Grid Background - Simplified */}
       <div
-        className="absolute inset-0 opacity-10"
+        className="absolute inset-0 opacity-5 pointer-events-none"
         style={{
           backgroundImage:
             "repeating-linear-gradient(0deg, transparent, transparent 49px, var(--c-ink) 49px, var(--c-ink) 50px), repeating-linear-gradient(90deg, transparent, transparent 49px, var(--c-ink) 49px, var(--c-ink) 50px)",
@@ -49,81 +35,74 @@ export function Hero() {
         }}
       />
 
-      <div className="noise" />
+      <div className="max-w-7xl mx-auto px-4 md:px-12 relative z-10">
+        {/* Main Slider Area - Cross-fade without gaps */}
+        <div className="relative group h-[180px] sm:h-[250px] md:h-[400px] w-full border-4 border-black shadow-[10px_10px_0px_rgba(0,0,0,0.1)] overflow-hidden bg-black rounded-2xl md:rounded-3xl">
+          <AnimatePresence initial={false}>
+            <motion.div
+              key={currentIndex}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.5, ease: "linear" }}
+              className="absolute inset-0"
+            >
+              {banners[currentIndex].link ? (
+                <Link to={banners[currentIndex].link} className="block w-full h-full">
+                  <img 
+                    src={banners[currentIndex].image} 
+                    alt={banners[currentIndex].title || "Banner"} 
+                    className="w-full h-full object-cover"
+                    style={{ objectPosition: banners[currentIndex].position || 'center' }}
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
+                </Link>
+              ) : (
+                <div className="w-full h-full">
+                  <img 
+                    src={banners[currentIndex].image} 
+                    alt={banners[currentIndex].title || "Banner"} 
+                    className="w-full h-full object-cover"
+                    style={{ objectPosition: banners[currentIndex].position || 'center' }}
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
+                </div>
+              )}
+            </motion.div>
+          </AnimatePresence>
 
-      <div className="parallax-layer absolute top-32 md:top-20 left-4 md:left-10 opacity-40 md:opacity-100">
-        <div className="w-16 h-16 md:w-24 md:h-24 bg-[var(--c-lime)] rounded-full flex items-center justify-center rotate-12 border-4 border-[var(--c-ink)] shadow-[4px_4px_0px_var(--c-ink)]">
-          <Gamepad2 className="w-8 h-8 md:w-12 md:h-12" />
-        </div>
-      </div>
-
-      <div className="parallax-layer-rev absolute bottom-32 md:bottom-20 right-4 md:right-10 opacity-40 md:opacity-100">
-        <div className="w-24 h-24 md:w-32 md:h-32 border-4 border-[var(--c-ink)] rounded-full flex items-center justify-center bg-white/20 backdrop-blur-sm shadow-[4px_4px_0px_var(--c-ink)]">
-          <Zap className="w-8 h-8 md:w-12 md:h-12 fill-[var(--c-orange)] text-[var(--c-orange)]" />
-        </div>
-      </div>
-
-      <div className={`parallax-layer absolute top-4 md:top-auto md:bottom-24 left-1/2 -translate-x-1/2 md:left-24 md:translate-x-0 opacity-20 md:opacity-100 z-50`}>
-        <div className="relative w-24 h-24 md:w-48 md:h-48 flex items-center justify-center">
-          {/* Circular Text */}
-          <svg viewBox="0 0 100 100" className="w-full h-full animate-[spin_12s_linear_infinite]">
-            <defs>
-              <path id="circlePath" d="M 50, 50 m -38, 0 a 38,38 0 1,1 76,0 a 38,38 0 1,1 -76,0" />
-            </defs>
-            <text className="text-[10px] md:text-[8.5px] font-black uppercase fill-[var(--c-ink)] tracking-[0.2em]">
-              <textPath href="#circlePath">
-                {t("FREE PALESTINE • فلسطين حرة • ", "فلسطين حرة • FREE PALESTINE • ")}
-              </textPath>
-            </text>
-          </svg>
-          {/* Central Flag */}
-          <div className="absolute inset-0 flex items-center justify-center">
-            <BrutalFlag code="ps" size="w-10 h-10 md:w-20 md:h-20" className="border-4 shadow-[3px_3px_0px_var(--c-red)]" />
+          {/* Controls - Premium Glass Style - Hidden on mobile, show on hover on desktop */}
+          <div className="absolute inset-y-0 left-0 hidden md:flex items-center px-4 z-20 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+             <button onClick={prev} className="w-10 h-10 bg-black/20 backdrop-blur-md border-2 border-white/30 text-white flex items-center justify-center hover:bg-white hover:text-black transition-all rounded-full">
+               <ChevronLeft className="w-6 h-6" />
+             </button>
+          </div>
+          <div className="absolute inset-y-0 right-0 hidden md:flex items-center px-4 z-20 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+             <button onClick={next} className="w-10 h-10 bg-black/20 backdrop-blur-md border-2 border-white/30 text-white flex items-center justify-center hover:bg-white hover:text-black transition-all rounded-full">
+               <ChevronRight className="w-6 h-6" />
+             </button>
           </div>
         </div>
-      </div>
 
-      <div className="relative z-10 text-center px-4 md:px-10">
-        <div className="hero-tag inline-block bg-[var(--c-ink)] text-[var(--c-bg)] px-4 py-2 text-[10px] md:text-sm uppercase tracking-widest mb-8 rotate-[-2deg]">
-          {t("Fast & Secure Game Top-Ups for Mobile and PC Games", "شحن ألعاب سريع وآمن للموبايل والكمبيوتر")}
-        </div>
+        {/* Offers Bar - Matching user screenshots */}
+        <div className="mt-8 md:mt-12 flex flex-col md:flex-row items-center justify-between border-b-4 border-black pb-4 gap-4">
+           <Link to="/games" className="flex items-center gap-4 group cursor-pointer">
+              <span className="text-sm font-black uppercase flex items-center gap-2">
+                {t("View All Offers", "عرض المزيد")}
+                <ChevronLeft className={`w-4 h-4 transition-transform group-hover:-translate-x-1 ${lang === 'ar' ? '' : 'rotate-180'}`} />
+              </span>
+           </Link>
 
-        <h1 className="text-[14vw] md:text-[12vw] font-black uppercase leading-[0.85]" dir="ltr">
-          <div className="overflow-hidden">
-            {"AL LORD".split("").map((c, i) => (
-              <span key={i} className="hero-char inline-block">{c === " " ? "\u00A0" : c}</span>
-            ))}
-          </div>
-          <div className="overflow-hidden relative">
-            <span className="text-outline">STORE</span>
-            <div className="absolute inset-0 flex justify-center items-center">
-              {"STORE".split("").map((c, i) => (
-                <span key={i} className="hero-char inline-block">{c}</span>
-              ))}
-            </div>
-            <DrawSVG
-              path="M20,100 Q60,20 100,100 T180,100"
-              className="absolute -bottom-4 left-1/2 -translate-x-1/2 w-[80%] h-auto text-[var(--c-orange)]"
-            />
-          </div>
-        </h1>
+           <div className="relative flex-1 mx-8 hidden md:block">
+              <div className="h-1 bg-black/10 w-full" />
+              <div className="h-1 bg-black absolute top-0 left-0 w-1/3" />
+           </div>
 
-        <div className="mt-8 flex items-center justify-center gap-6 flex-wrap">
-          <span className="hero-tag bg-[var(--c-purple)] text-[var(--c-ink)] px-3 py-1 text-xs font-bold uppercase rotate-3 border-2 border-[var(--c-ink)]">🎮 Gaming Store</span>
-          <p className="max-w-md text-lg">
-            {t(
-              "We provide instant game credits, accounts, and in-game purchases with trusted payment methods.",
-              "نوفر رصيد ألعاب فوري، حسابات، ومشتريات داخل اللعبة بطرق دفع موثوقة."
-            )}
-          </p>
-          <span className="font-marker text-sm rotate-[-3deg]">{t("Level up your game.", "ارتقِ بلعبتك.")}</span>
-        </div>
-
-        <div className="mt-12 flex items-center justify-center gap-6 flex-wrap">
-          <Link to="/games"><BrutalButton>{t("View Games", "تصفح الألعاب")}</BrutalButton></Link>
-          <a href={`https://wa.me/${settings.whatsappNumber}`} target="_blank" rel="noopener noreferrer" className="group flex items-center gap-2 text-lg font-bold uppercase underline underline-offset-4 decoration-[var(--c-orange)] decoration-2">
-            {t("Order Now", "اطلب الآن")} <ArrowUpRight className="w-5 h-5 transition-transform group-hover:-translate-y-1 group-hover:translate-x-1" />
-          </a>
+           <div className="flex items-center">
+              <div className="bg-black text-white px-8 py-2 font-black uppercase text-sm skew-x-[-15deg]">
+                 <span className="inline-block skew-x-[15deg]">{t("Best Offers", "أفضل العروض")}</span>
+              </div>
+           </div>
         </div>
       </div>
     </section>

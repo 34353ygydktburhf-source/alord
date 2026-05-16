@@ -223,8 +223,12 @@ export function ProfileHeroLink() {
       to="/profile"
       className="group flex items-center gap-2 text-lg font-black uppercase underline underline-offset-4 decoration-[var(--c-orange)] decoration-2 hover:text-[var(--c-purple)] transition-all"
     >
-      <div className="w-8 h-8 rounded-full border-2 border-black bg-white flex items-center justify-center transition-transform group-hover:scale-110 shadow-[2px_2px_0px_#000]">
-        <User className="w-4 h-4" />
+      <div className="w-8 h-8 rounded-full border-2 border-black bg-white flex items-center justify-center transition-transform group-hover:scale-110 shadow-[2px_2px_0px_#000] overflow-hidden">
+        {userData?.avatar ? (
+          <img src={userData.avatar} alt="Avatar" className="w-full h-full object-cover" />
+        ) : (
+          <User className="w-4 h-4" />
+        )}
       </div>
       <span>{isLoggedIn ? username : t("Account", "حسابي")}</span>
     </Link>
@@ -232,16 +236,20 @@ export function ProfileHeroLink() {
 }
 
 export function NavProfileButton() {
-  const { isLoggedIn, openLogin } = useLogin();
+  const { isLoggedIn, openLogin, userData } = useLogin();
   const navigate = useNavigate();
   
   return (
     <button 
       onClick={() => navigate('/profile')}
-      className={`group w-14 h-14 rounded-full border-4 border-[var(--c-ink)] bg-[var(--c-orange)] flex items-center justify-center shadow-[4px_4px_0px_#000] hover:scale-110 hover:-translate-y-2 hover:bg-[var(--c-lime)] transition-all cursor-pointer`}
+      className={`group w-14 h-14 rounded-full border-4 border-[var(--c-ink)] bg-[var(--c-orange)] flex items-center justify-center shadow-[4px_4px_0px_#000] hover:scale-110 hover:-translate-y-2 hover:bg-[var(--c-lime)] transition-all cursor-pointer overflow-hidden`}
       title={isLoggedIn ? "Profile" : "Login"}
     >
-      <User className="w-6 h-6 text-[var(--c-ink)]" strokeWidth={3} />
+      {userData?.avatar ? (
+        <img src={userData.avatar} alt="Avatar" className="w-full h-full object-cover" />
+      ) : (
+        <User className="w-6 h-6 text-[var(--c-ink)]" strokeWidth={3} />
+      )}
     </button>
   );
 }

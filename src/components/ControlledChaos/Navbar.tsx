@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { Gamepad2, Languages, LogIn, LogOut, Users, Bell } from "lucide-react";
+import { Languages, LogIn, LogOut, Users, Bell } from "lucide-react";
+import { SiteLogo } from "./SiteLogo";
 import { BrutalButton } from "./BrutalButton";
 import { useLang } from "./LangContext";
 import { useLogin } from "./LoginContext";
@@ -65,18 +66,22 @@ export function Navbar() {
                 <BrutalEmoji type="down" size={10} color="white" className="animate-bounce" />
              </div>
            )}
-           <BrutalEmoji type="fire" size={12} color="black" />
         </div>
       )}
-      <nav className={`fixed ${showBanner ? 'top-7 md:top-8' : 'top-0'} left-0 right-0 z-[100] flex items-center justify-between px-4 py-3 md:px-6 md:py-4 pointer-events-none ${isHomePage ? "mix-blend-difference" : ""}`}>
-        {isHomePage ? (
-          <Link to="/" className="flex items-center gap-1.5 md:gap-2 shrink-0 hover:scale-105 transition-transform pointer-events-auto" dir="ltr">
-            <Gamepad2 className="w-6 h-6 md:w-8 md:h-8 text-[var(--c-lime)]" />
-            <span className="text-sm sm:text-base md:text-xl font-black uppercase text-white leading-none mt-1">AL LORD STORE</span>
+
+      {/* FIXED LOGO & BRANDING - SEPARATED FROM NAV BLENDING */}
+      {isHomePage && (
+        <div className={`fixed ${showBanner ? 'top-9 md:top-12' : 'top-2.5 md:top-4'} ${lang === 'ar' ? 'right-4 md:right-6' : 'left-4 md:left-6'} z-[150] pointer-events-auto transition-all`}>
+          <Link to="/" className="flex items-center gap-1.5 md:gap-2 shrink-0 hover:scale-105 transition-transform" dir="ltr">
+            <SiteLogo className="w-8 h-8 md:w-12 md:h-12" defaultClassName="w-8 h-8 md:w-12 md:h-12 text-[var(--c-lime)]" />
+            <span className="text-sm sm:text-base md:text-xl font-black uppercase text-black leading-none mt-1">AL LORD STORE</span>
           </Link>
-        ) : (
-          <div className="w-32" /> // Empty space for layout balance
-        )}
+        </div>
+      )}
+      
+      <nav className={`fixed ${showBanner ? 'top-7 md:top-8' : 'top-0'} left-0 right-0 z-[100] flex items-center justify-between px-4 py-3 md:px-6 md:py-4 pointer-events-none ${isHomePage ? "mix-blend-difference" : ""}`}>
+        {/* Placeholder for layout balance - Logo is now absolute sibling */}
+        <div className="w-32 md:w-48 shrink-0" />
 
         {/* Desktop Menu */}
         <div className="hidden md:flex items-center gap-8 text-sm uppercase tracking-widest text-white pointer-events-auto">
@@ -84,18 +89,17 @@ export function Navbar() {
           {isHomePage && (
             <>
               <a href="#games" className="hover:line-through">{t("Games", "الألعاب")}</a>
-              <a href="#about" className="hover:line-through">{t("About", "عنّا")}</a>
               <a href="#reviews" className="hover:line-through">{t("Reviews", "آراء العملاء")}</a>
               <a href="#contact" className="hover:line-through">{t("Contact", "تواصل")}</a>
               <Link to="/games" className="hover:line-through">{t("All Games", "كل الألعاب")}</Link>
             </>
           )}
-          {isHomePage && (
-            <button onClick={toggleLang} className="flex items-center gap-1 hover:text-[var(--c-lime)] transition-colors cursor-pointer">
+          <div className="flex items-center gap-2 md:gap-4 pointer-events-auto">
+            <button onClick={toggleLang} className="flex items-center gap-1 hover:text-[var(--c-lime)] transition-colors cursor-pointer text-xs md:text-sm font-black uppercase text-white">
               <Languages className="w-4 h-4" />
               {lang === "en" ? "عربي" : "EN"}
             </button>
-          )}
+          </div>
           
           {/* Desktop Gem Counter */}
           {isLoggedIn && !["/profile", "/community", "/buy-gems"].includes(location.pathname) && (
@@ -168,28 +172,23 @@ export function Navbar() {
 
 
           {isHomePage && (
-            <button 
-              onClick={() => {
-                console.log("Mobile Bell Clicked!");
-                setIsNotifOpen(true);
-              }}
-              className={`md:hidden relative z-[110] cursor-pointer transition-all active:scale-90 flex items-center justify-center ${
-                !isHomePage 
-                  ? "bg-[var(--c-lime)] text-black border-4 border-black w-10 h-10 shadow-[3px_3px_0px_#000]" 
-                  : "p-3 text-white hover:text-[var(--c-lime)]"
-              }`}
-              aria-label="Notifications"
-            >
-              <Bell className={`${!isHomePage ? "w-5 h-5" : "w-6 h-6"}`} />
-              {unreadCount > 0 && (
-                <span className={`absolute ${!isHomePage ? "-top-1.5 -right-1.5 w-5 h-5 text-[10px] flex items-center justify-center font-black" : "top-2 right-2 w-3.5 h-3.5"} bg-red-600 rounded-full border-2 border-black animate-pulse shadow-[2px_2px_0px_rgba(0,0,0,0.3)] ${!isHomePage ? "text-white" : ""}`}>
-                  {!isHomePage && unreadCount}
-                </span>
-              )}
-            </button>
-          )}
-          {isHomePage && (
             <>
+              <button 
+                onClick={() => setIsNotifOpen(true)}
+                className={`md:hidden relative z-[110] cursor-pointer transition-all active:scale-90 flex items-center justify-center ${
+                  !isHomePage 
+                    ? "bg-[var(--c-lime)] text-black border-4 border-black w-10 h-10 shadow-[3px_3px_0px_#000]" 
+                    : "p-3 text-white hover:text-[var(--c-lime)]"
+                }`}
+                aria-label="Notifications"
+              >
+                <Bell className={`${!isHomePage ? "w-5 h-5" : "w-6 h-6"}`} />
+                {unreadCount > 0 && (
+                  <span className={`absolute ${!isHomePage ? "-top-1.5 -right-1.5 w-5 h-5 text-[10px] flex items-center justify-center font-black" : "top-2 right-2 w-3.5 h-3.5"} bg-red-600 rounded-full border-2 border-black animate-pulse shadow-[2px_2px_0px_rgba(0,0,0,0.3)] ${!isHomePage ? "text-white" : ""}`}>
+                    {!isHomePage && unreadCount}
+                  </span>
+                )}
+              </button>
               <button onClick={isLoggedIn ? openLogoutConfirm : openLogin} className="md:hidden text-white flex items-center gap-1 text-xs uppercase tracking-widest shrink-0">
                 {isLoggedIn ? <LogOut className="w-4 h-4 sm:w-5 sm:h-5 text-red-500" /> : <LogIn className="w-4 h-4 sm:w-5 sm:h-5" />}
               </button>

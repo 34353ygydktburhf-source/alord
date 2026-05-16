@@ -1,7 +1,8 @@
 import React, { useState, useRef } from "react";
 import { useLang } from "./LangContext";
 import { useSettings } from "./SettingsContext";
-import { Gamepad2, ShieldCheck, FileText, X, ChevronUp, ChevronDown } from "lucide-react";
+import { ShieldCheck, FileText, X, ChevronUp, ChevronDown } from "lucide-react";
+import { SiteLogo } from "./SiteLogo";
 import { Link } from "react-router-dom";
 import { BrutalFlag } from "./BrutalFlag";
 
@@ -96,8 +97,8 @@ export function Footer() {
           {/* Brand & CTA */}
           <div className="md:w-1/3">
             <div className="flex items-center gap-3 mb-6">
-              <div className="w-12 h-12 bg-[var(--c-lime)] rounded-full flex items-center justify-center text-[var(--c-ink)] overflow-hidden border-2 border-[var(--c-bg)]">
-                <Gamepad2 className="w-6 h-6" />
+              <div className="w-16 h-16 flex items-center justify-center overflow-hidden">
+                <SiteLogo className="w-full h-full object-contain" />
               </div>
               <h2 className="text-3xl font-black uppercase tracking-widest text-[var(--c-lime)] leading-none">
                 AL LORD<br /><span className="text-[var(--c-bg)]">STORE</span>

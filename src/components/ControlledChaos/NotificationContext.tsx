@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, ReactNode, useEffect } from "react";
+import { useCommunity } from "./CommunityContext";
 
 export type NotificationType = "success" | "info" | "warning" | "error";
 
@@ -11,12 +12,13 @@ export interface Notification {
   isRead: boolean;
   targetPage?: string;
   proofScreenshot?: string;
+  isAdminOnly?: boolean;
 }
 
 interface NotificationContextType {
   notifications: Notification[];
   unreadCount: number;
-  addNotification: (title: string, message: string, type?: NotificationType, targetPage?: string, proofScreenshot?: string) => void;
+  addNotification: (title: string, message: string, type?: NotificationType, targetPage?: string, proofScreenshot?: string, isAdminOnly?: boolean) => void;
   markAsRead: (id: string) => void;
   markAllAsRead: () => void;
   clearAll: () => void;
@@ -51,7 +53,7 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
     }
   }, [notifications]);
 
-  const addNotification = (title: string, message: string, type: NotificationType = "info", targetPage?: string, proofScreenshot?: string) => {
+  const addNotification = (title: string, message: string, type: NotificationType = "info", targetPage?: string, proofScreenshot?: string, isAdminOnly: boolean = false) => {
     const newNotif: Notification = {
       id: Math.random().toString(36).substring(2, 9),
       title,
@@ -60,7 +62,8 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
       timestamp: new Date().toISOString(),
       isRead: false,
       targetPage,
-      proofScreenshot
+      proofScreenshot,
+      isAdminOnly
     };
     setNotifications(prev => [newNotif, ...prev]);
   };
@@ -77,11 +80,13 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
     setNotifications([]);
   };
 
-  const unreadCount = notifications.filter(n => !n.isRead).length;
+  const { isAuthenticatedDev } = useCommunity();
+  const filteredNotifications = notifications.filter(n => !n.isAdminOnly || isAuthenticatedDev);
+  const unreadCount = filteredNotifications.filter(n => !n.isRead).length;
 
   return (
     <NotificationContext.Provider value={{
-      notifications,
+      notifications: filteredNotifications,
       unreadCount,
       addNotification,
       markAsRead,

@@ -1,5 +1,7 @@
 import React, { createContext, useContext, useState, ReactNode, useEffect } from "react";
 import { useNotifications, NotificationType } from "./NotificationContext";
+import { db, isFirebaseConfigured } from "@/lib/firebase";
+import { collection, onSnapshot, addDoc, updateDoc, deleteDoc, doc, setDoc } from "firebase/firestore";
 
 export type OrderStatus = "pending" | "processing" | "done" | "rejected";
 
@@ -57,25 +59,36 @@ export function OrderProvider({ children }: { children: ReactNode }) {
   const [orders, setOrders] = useState<Order[]>([]);
   const isInitialized = React.useRef(false);
 
-  // Load from LocalStorage
+  // Load Data
   useEffect(() => {
-    const saved = localStorage.getItem("al_lord_orders");
-    if (saved) {
-      try {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed)) {
-          setOrders(parsed);
+    if (isFirebaseConfigured && db) {
+      const q = collection(db, "orders");
+      const unsubscribe = onSnapshot(q, (snapshot) => {
+        const ordersData = snapshot.docs.map(doc => doc.data() as Order);
+        setOrders(ordersData);
+        isInitialized.current = true;
+      });
+      return () => unsubscribe();
+    } else {
+      // Fallback to LocalStorage
+      const saved = localStorage.getItem("al_lord_orders");
+      if (saved) {
+        try {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed)) {
+            setOrders(parsed);
+          }
+        } catch (e) {
+          console.error("Failed to parse orders", e);
         }
-      } catch (e) {
-        console.error("Failed to parse orders", e);
       }
+      isInitialized.current = true;
     }
-    isInitialized.current = true;
   }, []);
 
-  // Save to LocalStorage
+  // Save Data (LocalStorage fallback only)
   useEffect(() => {
-    if (isInitialized.current) {
+    if (isInitialized.current && (!isFirebaseConfigured || !db)) {
       localStorage.setItem("al_lord_orders", JSON.stringify(orders));
     }
   }, [orders]);

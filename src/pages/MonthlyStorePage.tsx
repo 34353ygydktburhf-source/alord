@@ -173,11 +173,6 @@ export default function MonthlyStorePage() {
          </div>
 
          <div className="flex items-center gap-3 md:gap-6">
-            {(status === 'confirmed' || selectedGameId) && (
-              <div className="bg-purple-600 text-white px-4 py-1.5 font-black text-xs border-2 border-black shadow-[4px_4px_0px_#000]">
-                {discount}% {t("DISCOUNT ACTIVE", "خصم مفعل")}
-              </div>
-            )}
             <div className="flex items-center gap-2 bg-black text-white px-4 py-1.5 border-2 border-black shadow-[4px_4px_0px_#ccff00]">
                <Trophy className="w-4 h-4 text-[#ccff00]" />
                <span className="text-xs font-black uppercase tracking-widest">LEGENDARY</span>

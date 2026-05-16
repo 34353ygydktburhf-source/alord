@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { useParams, Link } from "react-router-dom";
-import { ArrowLeft, Gamepad2, ShieldCheck, Zap, Headphones, Star, X, Send, Info, CreditCard, Clock, CheckCircle, Plus, Minus, Languages, Loader2, ChevronUp, ChevronDown, HelpCircle, ImagePlus, LogIn, Flame, Trophy, Sparkles, Crown, Image as ImageIcon } from "lucide-react";
+import { ArrowLeft, ShieldCheck, Zap, Headphones, Star, X, Send, Info, CreditCard, Clock, CheckCircle, Plus, Minus, Languages, Loader2, ChevronUp, ChevronDown, HelpCircle, ImagePlus, LogIn, Flame, Trophy, Sparkles, Crown, Image as ImageIcon, Gamepad2 } from "lucide-react";
+import { SiteLogo } from "@/components/ControlledChaos/SiteLogo";
 import { useGames } from "@/components/ControlledChaos/GamesContext";
 import { useSettings } from "@/components/ControlledChaos/SettingsContext";
 
@@ -103,6 +104,9 @@ export default function GameDetailPage() {
   const [appliedCoupon, setAppliedCoupon] = useState<Coupon | null>(null);
   const [couponError, setCouponError] = useState("");
 
+  const [showGemWarning, setShowGemWarning] = useState(false);
+  const [missingGems, setMissingGems] = useState(0);
+
   if (!game) {
     return (
       <>
@@ -181,6 +185,9 @@ export default function GameDetailPage() {
     setCouponCodeInput("");
     setAppliedCoupon(null);
     setCouponError("");
+    setCheckoutStep(0); // Start with Choice step
+    setShowGemWarning(false);
+    setMissingGems(0);
     setModalOpen(true);
   };
 
@@ -322,6 +329,12 @@ export default function GameDetailPage() {
     // Price in Gems = Price in EGP / 0.9
     const finalPriceInGems = Math.ceil(finalPrice / 0.9); 
     
+    if (balance < finalPriceInGems) {
+      setMissingGems(finalPriceInGems - balance);
+      setShowGemWarning(true);
+      return;
+    }
+
     if (spendGems(finalPriceInGems, `Purchase ${selectedPkg.name} for ${game.name}`)) {
       setIsVerifying(true);
       const orderId = addOrder({
@@ -366,7 +379,22 @@ export default function GameDetailPage() {
   return (
     <>
       <GlobalStyles />
-      <div className="min-h-screen" style={{ backgroundColor: "var(--c-bg)", color: "var(--c-ink)" }}>
+      <div className="min-h-screen relative overflow-hidden" style={{ backgroundColor: "var(--c-bg)", color: "var(--c-ink)" }}>
+        {/* Full Page Decorative Logos (Watermarks) */}
+        <div className="absolute inset-0 z-0 pointer-events-none opacity-40">
+           <div className="absolute top-[5%] -left-10 md:top-[10%] md:-left-20 rotate-[15deg]">
+             <img src="/loader-smile.png" alt="" className="w-48 h-48 md:w-80 md:h-80 object-contain drop-shadow-[0_0_15px_rgba(204,255,0,0.5)]" />
+           </div>
+           <div className="absolute top-[35%] -right-10 md:-right-20 -rotate-[20deg]">
+             <img src="/loader-surprise.png" alt="" className="w-56 h-56 md:w-96 md:h-96 object-contain drop-shadow-[0_0_15px_rgba(176,132,255,0.5)]" />
+           </div>
+           <div className="absolute top-[65%] left-[10%] md:left-[20%] rotate-[35deg]">
+             <img src="/review-bg.png" alt="" className="w-40 h-40 md:w-72 md:h-72 object-contain drop-shadow-[0_0_15px_rgba(255,94,0,0.5)]" />
+           </div>
+           <div className="absolute top-[85%] right-[20%] md:right-1/3 -rotate-[10deg] opacity-70">
+              <SiteLogo className="w-32 h-32 md:w-64 md:h-64" />
+           </div>
+        </div>
         {/* Header */}
         <div className="border-b-4 border-[var(--c-ink)] px-4 py-3 md:px-8 md:py-5 flex items-center justify-between">
           <div className="flex items-center gap-2 md:gap-4">
@@ -375,7 +403,7 @@ export default function GameDetailPage() {
               <ArrowLeft className="w-4 h-4" /> {t("Back", "رجوع")}
             </Link>
             <div className="hidden md:flex items-center gap-2 ml-2" dir="ltr">
-              <Gamepad2 className="w-5 h-5 text-[var(--c-lime)]" />
+              <SiteLogo className="w-5 h-5" defaultClassName="w-5 h-5 text-[var(--c-lime)]" />
               <span className="text-lg font-black uppercase">AL LORD STORE</span>
             </div>
           </div>
@@ -427,6 +455,7 @@ export default function GameDetailPage() {
           game.section === 'subscriptions' ? 'bg-gradient-to-br from-transparent to-[var(--c-lime)]/5' : 
           game.section === 'special' ? 'border-x-8 border-black shadow-[20px_0px_0px_#000]' : ''
         }`}>
+
           <div className="flex flex-col md:flex-row md:items-end gap-6 mb-10 relative z-10">
             <div className="flex-1">
               <h2 className="text-4xl md:text-6xl font-black uppercase mb-2">
@@ -597,13 +626,19 @@ export default function GameDetailPage() {
                                  <h3 className={`text-xs md:text-base font-black uppercase mb-2 md:mb-3 line-clamp-2 leading-tight ${game.section === 'social' ? 'text-[#b084ff]' : (game.section === 'subscriptions' ? 'text-[var(--c-lime)]' : '')}`}>
                                    {lang === 'ar' ? (pkg.nameAr || pkg.name) : pkg.name}
                                  </h3>
-                                 <div className="flex items-baseline gap-2 flex-wrap">
-                                   <span className={`text-sm md:text-2xl font-black price-text ${game.section && game.section !== 'games' && game.section !== 'special' || pkg.paymentMethod === 'contact' ? 'text-[var(--c-lime)]' : ''}`}>
-                                     {formatPrice(discountedPrice)}
+                                 <div className="flex flex-col items-start gap-1">
+                                   <div className="flex items-center gap-1.5 flex-wrap">
+                                     <span className={`text-sm md:text-2xl font-black price-text ${game.section && game.section !== 'games' && game.section !== 'special' || pkg.paymentMethod === 'contact' ? 'text-[var(--c-lime)]' : ''}`}>
+                                       {formatGems(Math.ceil(discountedPrice / 0.9))}
+                                     </span>
+                                     <GemIcon className="w-3 h-3 md:w-5 md:h-5 text-[#b084ff] shrink-0" />
+                                     {totalDiscount > 0 && pkg.paymentMethod !== 'contact' && (
+                                       <span className="text-[10px] md:text-sm font-bold line-through opacity-40">{formatPrice(unitPrice)}</span>
+                                     )}
+                                   </div>
+                                   <span className="text-[8px] md:text-[10px] font-bold opacity-50 uppercase tracking-tighter">
+                                     ≈ {formatPrice(discountedPrice)}
                                    </span>
-                                   {totalDiscount > 0 && pkg.paymentMethod !== 'contact' && (
-                                     <span className="text-[10px] md:text-sm font-bold line-through opacity-40">{formatPrice(unitPrice)}</span>
-                                   )}
                                  </div>
                                </div>
                                
@@ -756,25 +791,84 @@ export default function GameDetailPage() {
                     <div className={`${game.color} p-3 md:p-4`}>
                       <p className="text-[10px] md:text-xs font-bold uppercase opacity-70 mb-1">{game.name}</p>
                       <p className="text-xl md:text-2xl font-black leading-none truncate">{lang === 'ar' ? (selectedPkg.nameAr || selectedPkg.name) : selectedPkg.name}</p>
-                      <p className="text-lg md:text-xl font-bold mt-2 truncate">
+                      <div className="flex items-center gap-3 mt-3">
                         {(() => {
                            const unitPrice = selectedPkg.discountedPrice !== undefined ? selectedPkg.discountedPrice : (typeof selectedPkg.price === 'number' ? selectedPkg.price : (parseInt(selectedPkg.price.replace(/\D/g, ""), 10) || 0));
                            const totalBase = unitPrice * quantity;
                            const finalPrice = calculateFinalPrice(totalBase);
+                           const isDiscounted = appliedCoupon || (selectedPkg.totalDiscount > 0);
+                           
+                           const gemsPrice = Math.ceil(finalPrice / 0.9);
+                           const baseGemsPrice = Math.ceil(totalBase / 0.9);
+
                            return (
-                             <>
-                               {appliedCoupon && <span className="text-xs line-through opacity-50 mr-2">{formatPrice(totalBase)}</span>}
-                               {formatPrice(finalPrice)}
-                             </>
+                             <div className="flex flex-col gap-2">
+                               <div className="flex items-center gap-3">
+                                 {isDiscounted && (
+                                   <span className="text-xs line-through opacity-40 font-bold">
+                                     {formatPrice(totalBase)}
+                                   </span>
+                                 )}
+                                 <div className="relative inline-block px-4 py-2 bg-[var(--c-lime)] text-black font-black text-xl border-4 border-black rotate-[1deg] shadow-[4px_4px_0px_#000] [clip-path:polygon(0%_0%,100%_5%,95%_100%,5%_95%,0%_0%)]">
+                                   <div className="flex items-center gap-1.5">
+                                      <span>{formatGems(gemsPrice)}</span>
+                                      <GemIcon size={18} />
+                                   </div>
+                                 </div>
+                               </div>
+                               <p className="text-[10px] font-bold opacity-50 uppercase tracking-widest flex items-center gap-1">
+                                 <span>≈ {formatPrice(finalPrice)}</span>
+                                 {isDiscounted && <span className="bg-red-500 text-white px-1 rounded-sm text-[8px]">-{Math.round((1 - finalPrice/totalBase) * 100)}% OFF</span>}
+                               </p>
+                             </div>
                            );
                         })()}
-                      </p>
+                      </div>
                     </div>
                   </div>
                 </div>
 
                 <div ref={checkoutScrollRef} className="flex-1 overflow-y-auto pt-1 pb-8 text-[var(--c-ink)] relative [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
-                  {selectedPkg.description && (
+                  {checkoutStep === 0 && (
+                    <div className="animate-in fade-in slide-in-from-bottom duration-300 py-4">
+                      <h3 className="text-xl font-black uppercase mb-6 text-center">{t("How would you like to purchase?", "كيف تود إتمام عملية الشراء؟")}</h3>
+                      <div className="space-y-4">
+                        <button 
+                          onClick={() => setCheckoutStep(1)}
+                          className="w-full bg-white border-4 border-black p-6 flex items-center justify-between group hover:bg-[var(--c-lime)] transition-all shadow-[6px_6px_0px_#000] hover:translate-x-1 hover:translate-y-1 hover:shadow-none"
+                        >
+                          <div className="flex items-center gap-4">
+                            <div className="w-12 h-12 bg-black text-white flex items-center justify-center border-2 border-black group-hover:bg-white group-hover:text-black">
+                              <Gamepad2 className="w-6 h-6" />
+                            </div>
+                            <div className="text-left rtl:text-right">
+                              <p className="font-black uppercase text-lg leading-none">{t("Charge via ID", "شحن عبر ID")}</p>
+                              <p className="text-xs font-bold opacity-50 mt-1 uppercase">{t("Automatic / Semi-Auto delivery", "تسليم آلي / شبه آلي")}</p>
+                            </div>
+                          </div>
+                          <ArrowLeft className="w-6 h-6 rotate-180" />
+                        </button>
+
+                        <button 
+                          onClick={() => setCheckoutStep(5)}
+                          className="w-full bg-white border-4 border-black p-6 flex items-center justify-between group hover:bg-[#25D366] hover:text-white transition-all shadow-[6px_6px_0px_#000] hover:translate-x-1 hover:translate-y-1 hover:shadow-none"
+                        >
+                          <div className="flex items-center gap-4">
+                            <div className="w-12 h-12 bg-[#25D366] text-white flex items-center justify-center border-2 border-black group-hover:bg-white group-hover:text-[#25D366]">
+                              <Headphones className="w-6 h-6" />
+                            </div>
+                            <div className="text-left rtl:text-right">
+                              <p className="font-black uppercase text-lg leading-none">{t("Contact Us", "تواصل معنا")}</p>
+                              <p className="text-xs font-bold opacity-50 mt-1 uppercase">{t("Direct support and private dealing", "دعم مباشر وتعامل خاص")}</p>
+                            </div>
+                          </div>
+                          <ArrowLeft className="w-6 h-6 rotate-180" />
+                        </button>
+                      </div>
+                    </div>
+                  )}
+
+                  {selectedPkg.description && checkoutStep !== 0 && (
                     <div className="mb-6 p-4 border-4 border-black bg-black text-[var(--c-lime)] shadow-[4px_4px_0px_#000]">
                        <div className="flex items-center gap-2 mb-2">
                          <Star className="w-4 h-4 fill-current" />
@@ -823,6 +917,8 @@ export default function GameDetailPage() {
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                           {fieldConfig.fields.map((field: any, idx: number) => {
                             const isHalfWidth = field.key.toLowerCase().includes('id') || field.key.toLowerCase().includes('zone') || field.key.toLowerCase().includes('server');
+                            const gameSavedAccounts = savedAccounts.filter(acc => acc.game.toLowerCase() === game.name.toLowerCase());
+                            const isIdField = field.label.toLowerCase().includes('id') || field.label.toLowerCase().includes('player') || field.label.toLowerCase().includes('account');
                             
                             return (
                               <div key={field.key} className={`${isHalfWidth ? 'sm:col-span-1' : 'sm:col-span-2'} relative`}>
@@ -866,29 +962,31 @@ export default function GameDetailPage() {
                         </label>
                         
                         {appliedCoupon ? (
-                          <div className="flex items-center justify-between bg-[var(--c-lime)] p-3 border-2 border-black">
+                          <div className="flex items-center justify-between bg-[var(--c-lime)] p-3 border-4 border-black shadow-[4px_4px_0px_#000] rotate-1">
                             <div className="flex items-center gap-2">
-                              <CheckCircle className="w-4 h-4" />
-                              <span className="font-black uppercase">{appliedCoupon.code}</span>
-                              <span className="text-xs font-bold">({appliedCoupon.type === 'percentage' ? `-${appliedCoupon.discount}%` : `-${formatPrice(appliedCoupon.discount)}`})</span>
+                              <CheckCircle className="w-5 h-5" />
+                              <span className="font-black uppercase tracking-wider">{appliedCoupon.code}</span>
+                              <div className="bg-black text-white px-2 py-0.5 text-[10px] font-black rounded-sm">
+                                {appliedCoupon.type === 'percentage' ? `-${appliedCoupon.discount}%` : `-${formatPrice(appliedCoupon.discount)}`}
+                              </div>
                             </div>
-                            <button onClick={() => setAppliedCoupon(null)} className="p-1 hover:bg-black/10 transition-colors">
+                            <button onClick={() => setAppliedCoupon(null)} className="w-8 h-8 flex items-center justify-center bg-white border-2 border-black hover:bg-red-500 hover:text-white transition-colors">
                               <X className="w-4 h-4" />
                             </button>
                           </div>
                         ) : (
-                          <div className="flex gap-2">
+                          <div className="flex items-stretch border-4 border-black shadow-[4px_4px_0px_#000] bg-white overflow-hidden">
                             <input 
                               type="text" 
                               value={couponCodeInput} 
                               onChange={(e) => setCouponCodeInput(e.target.value.toUpperCase())}
                               placeholder={t("Enter code...", "أدخل الكود...")}
-                              className="flex-1 bg-transparent border-2 border-black p-2 font-black text-sm outline-none uppercase"
+                              className="flex-1 min-w-0 bg-transparent px-4 py-3 font-black text-sm outline-none uppercase"
                             />
                             <button 
                               onClick={handleApplyCoupon}
                               disabled={!couponCodeInput.trim()}
-                              className="bg-black text-white px-4 py-2 font-black text-xs uppercase hover:bg-[var(--c-orange)] disabled:opacity-30 transition-colors"
+                              className="bg-black text-white px-6 font-black text-sm uppercase hover:bg-[var(--c-orange)] disabled:opacity-30 transition-colors border-l-4 border-black shrink-0"
                             >
                               {t("Apply", "تطبيق")}
                             </button>
@@ -959,8 +1057,8 @@ export default function GameDetailPage() {
                                <>
                                  <button 
                                    onClick={submitGemOrder} 
-                                   disabled={!isFormValid || !hasEnough || isVerifying} 
-                                   className={`w-full bg-[#101010] text-white px-6 py-5 text-xl font-black uppercase flex items-center justify-center gap-2 transition-all shadow-[6px_6px_0px_#b084ff] hover:translate-x-1 hover:translate-y-1 hover:shadow-none ${(!isFormValid || !hasEnough || isVerifying) ? "opacity-30 cursor-not-allowed grayscale" : "hover:bg-[#b084ff]"}`}
+                                   disabled={!isFormValid || isVerifying} 
+                                   className={`w-full bg-[#101010] text-white px-6 py-5 text-xl font-black uppercase flex items-center justify-center gap-2 transition-all shadow-[6px_6px_0px_#b084ff] hover:translate-x-1 hover:translate-y-1 hover:shadow-none ${(!isFormValid || isVerifying) ? "opacity-30 cursor-not-allowed grayscale" : "hover:bg-[#b084ff]"}`}
                                  >
                                    {isVerifying ? <Loader2 className="w-6 h-6 animate-spin" /> : <GemIcon size={24} />} 
                                    {isVerifying ? t("Processing...", "جاري الدفع...") : `${t("Pay with Gems", "ادفع بالجواهر")} (${formatGems(gemsPrice)})`}
@@ -1102,9 +1200,91 @@ export default function GameDetailPage() {
                        </div>
                     </div>
                   )}
+
+                  {checkoutStep === 5 && (
+                    <div className="animate-in fade-in slide-in-from-right duration-300 py-4">
+                      <button onClick={() => setCheckoutStep(0)} className="flex items-center gap-2 text-xs font-black uppercase mb-6 hover:text-[var(--c-orange)]">
+                        <ArrowLeft className="w-4 h-4" /> {t("Back to Choice", "العودة للاختيار")}
+                      </button>
+                      <h3 className="text-xl font-black uppercase mb-6 text-center">{t("Choose Contact Channel", "اختر قناة التواصل")}</h3>
+                      <div className="grid grid-cols-1 gap-4">
+                        <button 
+                          onClick={() => window.open(`https://wa.me/${settings.whatsappNumber}?text=${encodeURIComponent(t("Hello, I want to order " + (selectedPkg.nameAr || selectedPkg.name) + " for " + game.name, "مرحباً، أود طلب " + (selectedPkg.nameAr || selectedPkg.name) + " للعبة " + game.name))}`, "_blank")}
+                          className="w-full bg-[#25D366] text-white border-4 border-black p-6 flex items-center justify-between group shadow-[6px_6px_0px_#000] hover:translate-x-1 hover:translate-y-1 hover:shadow-none transition-all"
+                        >
+                          <div className="flex items-center gap-4">
+                            <div className="w-12 h-12 bg-white text-[#25D366] flex items-center justify-center border-2 border-black">
+                              <Headphones className="w-6 h-6" />
+                            </div>
+                            <div className="text-left rtl:text-right">
+                              <p className="font-black uppercase text-lg leading-none">{t("WhatsApp Messenger", "تواصل عبر واتساب")}</p>
+                              <p className="text-[10px] font-bold opacity-70 mt-1 uppercase">{t("External Chat App", "تطبيق خارجي")}</p>
+                            </div>
+                          </div>
+                          <ArrowLeft className="w-6 h-6 rotate-180" />
+                        </button>
+
+                        <button 
+                          onClick={() => {
+                            if(!isLoggedIn) {
+                              openLogin();
+                            } else {
+                              submitServiceOrder();
+                            }
+                          }}
+                          className="w-full bg-white border-4 border-black p-6 flex items-center justify-between group shadow-[6px_6px_0px_[var(--c-purple)]] hover:translate-x-1 hover:translate-y-1 hover:shadow-none transition-all"
+                        >
+                          <div className="flex items-center gap-4">
+                            <div className="w-12 h-12 bg-[var(--c-purple)] text-white flex items-center justify-center border-2 border-black">
+                              <MessageSquare className="w-6 h-6" />
+                            </div>
+                            <div className="text-left rtl:text-right">
+                              <p className="font-black uppercase text-lg leading-none text-black">{t("Live Site Chat", "تواصل داخل الموقع")}</p>
+                              <p className="text-[10px] font-bold opacity-50 mt-1 uppercase text-black">{t("Internal Support System", "نظام دعم داخلي")}</p>
+                            </div>
+                          </div>
+                          <ArrowLeft className="w-6 h-6 rotate-180 text-black" />
+                        </button>
+                      </div>
+                    </div>
+                  )}
                 </div>
               </div>
             </div>
+
+            {/* Gem Warning Modal Overlay */}
+            {showGemWarning && (
+              <div className="absolute inset-0 z-[60] flex items-center justify-center p-4 bg-black/40 backdrop-blur-[2px]">
+                <div className="relative w-full max-w-sm animate-in zoom-in duration-300">
+                  <div className="absolute inset-0 bg-red-600 translate-x-2 translate-y-2 border-4 border-black" />
+                  <div className="relative bg-white border-4 border-black p-6 text-center">
+                    <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4 border-2 border-red-600">
+                      <Info className="w-10 h-10 text-red-600 animate-pulse" />
+                    </div>
+                    <h3 className="text-xl font-black uppercase mb-2">{t("Insufficient Gems", "رصيد جواهر غير كافٍ")}</h3>
+                    <p className="text-sm font-bold opacity-70 mb-6">
+                      {lang === 'ar' 
+                        ? `ينقصك ${missingGems} جوهرة لإتمام هذا الطلب. يرجى شحن رصيدك أولاً.`
+                        : `You are missing ${missingGems} gems to complete this order. Please recharge your balance first.`}
+                    </p>
+                    <div className="flex flex-col gap-3">
+                      <Link 
+                        to="/buy-gems"
+                        className="w-full bg-[var(--c-orange)] text-white py-4 font-black uppercase border-4 border-black shadow-[4px_4px_0px_#000] hover:translate-x-0.5 hover:translate-y-0.5 hover:shadow-none transition-all"
+                      >
+                        {t("Recharge Gems Now", "شحن الجواهر الآن")}
+                      </Link>
+                      <button 
+                        onClick={() => setShowGemWarning(false)}
+                        className="w-full bg-black/5 py-3 font-black uppercase text-xs hover:bg-black/10 transition-colors"
+                      >
+                        {t("Maybe Later", "ربما لاحقاً")}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
         )}
       </div>

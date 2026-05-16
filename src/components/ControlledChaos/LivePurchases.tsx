@@ -157,7 +157,7 @@ export function LivePurchases() {
     };
   }, [isRtl]); // added dependency so language changes behave nicely
 
-  if (currentIndex === -1 || location.pathname === '/profile' || location.pathname === '/community') return null;
+  if (currentIndex === -1 || location.pathname !== '/') return null;
 
   const activeDataList = isRtl ? NOTIFICATIONS_AR : NOTIFICATIONS_EN;
   const data = activeDataList[currentIndex];
@@ -176,59 +176,59 @@ export function LivePurchases() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 20, scale: 0.9 }}
             transition={{ type: "spring", stiffness: 300, damping: 20 }}
-            className="pointer-events-auto flex items-center gap-3 bg-[#fffbf0] border-4 border-[#101010] p-3 shadow-[6px_6px_0px_#101010] relative w-[280px] sm:w-[320px]"
+            className="pointer-events-auto flex items-center gap-2 bg-[#fffbf0] border-2 border-[#101010] p-2 shadow-[4px_4px_0px_#101010] relative w-[240px] sm:w-[280px]"
           >
             <button 
               onClick={() => setIsVisible(false)}
-              className="absolute -top-3 -right-3 w-6 h-6 bg-[#101010] text-[#fffbf0] flex items-center justify-center border-2 border-white hover:bg-[#ff5e00] hover:scale-110 transition-transform z-10"
+              className="absolute -top-2 -right-2 w-5 h-5 bg-[#101010] text-[#fffbf0] flex items-center justify-center border-2 border-white hover:bg-[#ff5e00] hover:scale-110 transition-transform z-10"
             >
-              <X className="w-3 h-3" />
+              <X className="w-2.5 h-2.5" />
             </button>
             
             <div 
-              className="w-10 h-10 border-2 border-[#101010] shrink-0 flex items-center justify-center shadow-[2px_2px_0px_#101010] overflow-hidden rounded-full bg-white" 
+              className="w-8 h-8 border-2 border-[#101010] shrink-0 flex items-center justify-center shadow-[1px_1px_0px_#101010] overflow-hidden rounded-full bg-white" 
             >
               {data.type === 'support' ? (
                 <BrutalFlag code="ps" size="w-full h-full" className="border-0 shadow-none scale-125" />
               ) : (
-                <Icon className="w-5 h-5 text-[#101010]" />
+                <Icon className="w-4 h-4 text-[#101010]" />
               )}
             </div>
 
             <div className={`flex flex-col flex-1 overflow-hidden ${isRtl ? "text-right" : "text-left"}`}>
               {data.type === 'purchase' ? (
                 <>
-                  <p className="text-[11px] font-black uppercase text-[#101010] leading-none mb-1 truncate">
+                  <p className="text-[9px] font-black uppercase text-[#101010] leading-none mb-0.5 truncate">
                     <span className="text-[#b084ff]">{data.user}</span> {data.action} <span className="font-sans opacity-70">({data.method})</span>
                   </p>
-                  <p className="text-[13px] font-black uppercase text-[#ff5e00] leading-none truncate">
+                  <p className="text-[11px] font-black uppercase text-[#ff5e00] leading-none truncate">
                     {data.item}
                   </p>
-                  <p className="text-[10px] font-bold uppercase opacity-60 truncate">
+                  <p className="text-[9px] font-bold uppercase opacity-60 truncate">
                     {t("in", "في")} {data.game}
                   </p>
                 </>
               ) : data.type === 'support' ? (
                 <>
-                  <div className="flex items-center gap-2 mb-1">
-                    <p className="text-[12px] font-black uppercase text-[#101010] leading-none truncate">
+                  <div className="flex items-center gap-1.5 mb-0.5">
+                    <p className="text-[10px] font-black uppercase text-[#101010] leading-none truncate">
                       {data.user} {data.action}
                     </p>
-                    <BrutalFlag code="ps" size="w-4 h-4" className="border-1 shadow-none" />
+                    <BrutalFlag code="ps" size="w-3 h-3" className="border-1 shadow-none" />
                   </div>
-                  <p className="text-[11px] font-black uppercase text-red-600 leading-none truncate">
+                  <p className="text-[10px] font-black uppercase text-red-600 leading-none truncate">
                     {data.item}
                   </p>
-                  <p className="text-[10px] font-bold uppercase opacity-60 truncate">
+                  <p className="text-[9px] font-bold uppercase opacity-60 truncate">
                     {data.game}
                   </p>
                 </>
               ) : (
                 <>
-                  <p className="text-[12px] font-black uppercase text-[#101010] leading-none mb-1 truncate">
+                  <p className="text-[10px] font-black uppercase text-[#101010] leading-none mb-0.5 truncate">
                     <span className="text-[#b084ff]">{data.user}</span> {data.action}
                   </p>
-                  <p className="text-[11px] font-bold uppercase text-[#ff5e00] leading-none truncate">
+                  <p className="text-[10px] font-bold uppercase text-[#ff5e00] leading-none truncate">
                     {data.item}
                   </p>
                 </>

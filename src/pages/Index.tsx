@@ -13,6 +13,7 @@ import {
   TeamScribbles,
   StickyWorks,
   RawStats,
+  PaymentWallets,
   HomeCommunityTeaser,
   Footer,
   MonthlyStoreHomeSection,
@@ -35,7 +36,16 @@ export default function ControlledChaosPage() {
 
     lenis.on("scroll", (e: any) => {
       ScrollTrigger.update();
-      if (e.scroll > window.innerHeight / 2) {
+      
+      const isModalOpen = 
+        document.querySelector('.fixed.inset-0') !== null || 
+        document.querySelector('.bg-black\\/60') !== null || 
+        document.querySelector('.bg-black\\/80') !== null || 
+        document.querySelector('[role="dialog"]') !== null || 
+        document.querySelector('.slide-in-from-bottom-5') !== null || 
+        document.body.style.overflow === 'hidden';
+
+      if (e.scroll > window.innerHeight * 1.5 && !isModalOpen) {
         setShowScrollTop(true);
       } else {
         setShowScrollTop(false);
@@ -61,13 +71,13 @@ export default function ControlledChaosPage() {
       <GlobalStyles />
       <Navbar />
       <Hero />
-      <Manifesto />
       <StickyWorks />
+      <RawStats />
+      <ChaosServices />
       <MonthlyStoreHomeSection />
       <HomeCommunityTeaser />
-      <ChaosServices />
       <TeamScribbles />
-      <RawStats />
+      <PaymentWallets />
       <Footer />
 
       {/* Scroll to Top Button */}

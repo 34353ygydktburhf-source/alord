@@ -16,14 +16,17 @@ export interface SiteSettings {
   currencySuffix: boolean;
   paymentAccounts: { id: string; name: string; value: string; countryCode?: string }[];
   notificationsEnabled: boolean;
-  bannerImages: BannerImage[];
+
   maintenanceMode: boolean;
   announcementBanner: string;
   siteName: string;
+  siteLogo: string;
   gemPrice: number;
   customGemsMin: number;
   customGemsMax: number;
   communityEnabled: boolean;
+  baseOrderCount: number;
+  baseTransactionCount: number;
 }
 
 const DEFAULT_SETTINGS: SiteSettings = {
@@ -42,20 +45,17 @@ const DEFAULT_SETTINGS: SiteSettings = {
     { id: "4", name: "Binance Wallet", value: "ID: 15487723", countryCode: "global" }
   ],
   notificationsEnabled: true,
-  bannerImages: [
-    { url: "https://i.pinimg.com/1200x/14/04/48/14044850b81510fb4a6ed18e86864295.jpg", position: "center" },
 
-
-    { url: "https://i.pinimg.com/1200x/9a/93/b4/9a93b44bc02e55147604456799c4a684.jpg", position: "center" }
-    
-  ],
   maintenanceMode: false,
-  announcementBanner: " خصم 50% على جميع شحنات ببجي موبايل اليوم! ",
+  announcementBanner: "" ,
   siteName: "AL LORD STORE",
+  siteLogo: "/site-logo.png",
   gemPrice: 0.9,
   customGemsMin: 25,
   customGemsMax: 1000,
-  communityEnabled: false
+  communityEnabled: false,
+  baseOrderCount: 750,
+  baseTransactionCount: 1100
 };
 
 interface SettingsContextType {

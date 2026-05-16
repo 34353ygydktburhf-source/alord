@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
-import { Heart, Search, Filter, X, ArrowUpRight, ArrowLeft, Gamepad2, Languages, Loader2, CheckCircle, Flame, Star, Trophy, Sparkles, Package, MessageCircle, Plus } from "lucide-react";
+import { Heart, Search, Filter, X, ArrowUpRight, ArrowLeft, Languages, Loader2, CheckCircle, Flame, Star, Trophy, Sparkles, Package, MessageCircle, Plus, ChevronLeft, ChevronRight } from "lucide-react";
+import { SiteLogo } from "@/components/ControlledChaos/SiteLogo";
 import { useGames } from "@/components/ControlledChaos/GamesContext";
 import { useSettings } from "@/components/ControlledChaos/SettingsContext";
 import { GlobalStyles } from "@/components/ControlledChaos/GlobalStyles";
@@ -17,6 +18,8 @@ import { formatGems } from "@/lib/utils";
 import { MessageSquare, Menu } from "lucide-react";
 import { BrutalEmoji } from "@/components/ControlledChaos/BrutalEmoji";
 import { NavDropdown } from "@/components/ControlledChaos/NavDropdown";
+import { useBanners } from "@/components/ControlledChaos/BannersContext";
+import { motion, AnimatePresence } from "framer-motion";
 import gsap from "gsap";
 
 type Category = "all" | "mobile" | "pc";
@@ -26,6 +29,9 @@ export default function GamesPage() {
   const [category, setCategory] = useState<Category>("all");
   const [showFavoritesOnly, setShowFavoritesOnly] = useState(false);
   const [currentBanner, setCurrentBanner] = useState(0);
+  const { banners } = useBanners();
+  const nextBanner = () => banners.length > 0 && setCurrentBanner(prev => (prev + 1) % banners.length);
+  const prevBanner = () => banners.length > 0 && setCurrentBanner(prev => (prev - 1 + banners.length) % banners.length);
   const { lang, toggleLang, t } = useLang();
   const { games } = useGames();
   const { settings } = useSettings();
@@ -106,15 +112,15 @@ export default function GamesPage() {
     }
   }, [filtered, category]);
 
-  // Banner rotation logic (every 1 minute)
+  // Banner rotation logic (every 5 seconds)
   useEffect(() => {
-    if (settings.bannerImages && settings.bannerImages.length > 1) {
+    if (banners && banners.length > 1) {
       const timer = setInterval(() => {
-        setCurrentBanner(prev => (prev + 1) % settings.bannerImages.length);
-      }, 5000); // 5 seconds
+        setCurrentBanner(prev => (prev + 1) % banners.length);
+      }, 5000); 
       return () => clearInterval(timer);
     }
-  }, [settings.bannerImages]);
+  }, [banners]);
 
   const categories: { label: string; value: Category }[] = [
     { label: "All Games", value: "all" },
@@ -127,7 +133,7 @@ export default function GamesPage() {
   const [activeChatOrderId, setActiveChatOrderId] = useState<string | null>(null);
 
   const sectionsData = [
-    { id: "games", titleAr: "الألعاب", titleEn: "Games", data: filtered.filter(g => g.section === "games" || !g.section), icon: Gamepad2, color: "text-[var(--c-orange)]" },
+    { id: "games", titleAr: "الألعاب", titleEn: "Games", data: filtered.filter(g => g.section === "games" || !g.section), icon: Flame, color: "text-[var(--c-orange)]" },
     { id: "social", titleAr: "السوشيال ميديا", titleEn: "Social Media", data: filtered.filter(g => g.section === "social"), icon: Sparkles, color: "text-[#b084ff]" },
     { id: "subscriptions", titleAr: "الاشتراكات", titleEn: "Subscriptions", data: filtered.filter(g => g.section === "subscriptions"), icon: Trophy, color: "text-[var(--c-lime)]" },
     { id: "special", titleAr: "خدمات مميزة", titleEn: "Special Services", data: filtered.filter(g => g.section === "special"), icon: Star, color: "text-red-500" }
@@ -142,18 +148,27 @@ export default function GamesPage() {
   return (
     <>
       <GlobalStyles />
-      <div className="min-h-screen" style={{ backgroundColor: "var(--c-bg)", color: "var(--c-ink)" }}>
+      <div className="min-h-screen relative overflow-hidden" style={{ backgroundColor: "var(--c-bg)", color: "var(--c-ink)" }}>
+        {/* BACKGROUND DECORATIVE LOGOS (WATERMARKS) */}
+        <div className="absolute inset-0 z-0 pointer-events-none opacity-[0.035]">
+          <div className="absolute top-[15%] -left-12 rotate-[15deg]">
+             <SiteLogo className="w-64 h-64 md:w-80 md:h-80" />
+          </div>
+          <div className="absolute top-[45%] -right-16 -rotate-[20deg]">
+             <SiteLogo className="w-72 h-72 md:w-96 md:h-96" />
+          </div>
+          <div className="absolute bottom-[15%] left-[10%] rotate-[35deg]">
+             <SiteLogo className="w-56 h-56 md:w-72 md:h-72" />
+          </div>
+        </div>
+
         {/* Header */}
-        <div className="border-b-4 border-[var(--c-ink)] px-4 py-3 md:px-8 md:py-5 flex items-center justify-between">
+        <div className="relative z-10 border-b-4 border-[var(--c-ink)] px-4 py-3 md:px-8 md:py-5 flex items-center justify-between">
           <div className="flex items-center gap-2 md:gap-4">
             <NavDropdown />
             <Link to="/" className="flex items-center gap-1.5 text-sm font-bold uppercase hover:text-[var(--c-orange)] transition-colors">
               <ArrowLeft className="w-4 h-4" /> {t("Back", "رجوع")}
             </Link>
-            <div className="hidden md:flex items-center gap-2 ml-2" dir="ltr">
-              <Gamepad2 className="w-5 h-5 text-[var(--c-lime)]" />
-              <span className="text-lg font-black uppercase">AL LORD STORE</span>
-            </div>
           </div>
           <div className="flex items-center gap-3">
             <button onClick={toggleLang} className="flex items-center gap-1 hover:text-[var(--c-lime)] transition-colors cursor-pointer text-sm font-bold uppercase">
@@ -172,7 +187,7 @@ export default function GamesPage() {
           </div>
         </div>
 
-        <div className="max-w-7xl mx-auto px-6 py-12">
+        <div className="relative z-10 max-w-7xl mx-auto px-6 py-12">
           {/* Title */}
           <h1 className="text-4xl md:text-6xl font-black uppercase mb-8">
             <span className="font-marker text-[var(--c-orange)]">All</span> Games
@@ -185,7 +200,6 @@ export default function GamesPage() {
               <div className="relative flex-1 group">
                 <div className="absolute inset-0 bg-[var(--c-orange)] translate-x-2 translate-y-2 border-4 border-black group-focus-within:translate-x-1 group-focus-within:translate-y-1 transition-transform" />
                 <div className="relative flex items-center bg-white border-4 border-black">
-                  {/* Search icon — always on the left in LTR, right in RTL via absolute */}
                   <div className="absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none z-10">
                     <Search className="w-5 h-5 text-black/40 group-focus-within:text-[var(--c-orange)] transition-colors" />
                   </div>
@@ -207,44 +221,50 @@ export default function GamesPage() {
             </div>
 
 
-            {/* Advertisement Banner (Slideshow) */}
-            {settings.bannerImages && settings.bannerImages.length > 0 && (
-              <div className="relative group overflow-hidden rounded-2xl md:rounded-3xl border-4 border-black h-[180px] sm:h-[250px] md:h-[400px] bg-black mb-1 md:mb-6">
-                {settings.bannerImages.map((banner, idx) => {
-                  const b = typeof banner === 'string' ? { url: banner, position: 'center' } : banner;
-                  return (
-                    <div 
-                      key={idx} 
-                      className={`absolute inset-0 transition-opacity duration-1000 ease-in-out ${
-                        idx === currentBanner 
-                          ? "opacity-100 z-10 scale-100" 
-                          : "opacity-0 z-0 scale-110"
-                      }`}
-                    >
-                      <img 
-                        src={b.url} 
-                        className="w-full h-full object-cover transition-all duration-300" 
-                        style={{ objectPosition: b.position }}
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
-                    </div>
-                  );
-                })}
+            {/* Advertisement Banner (Slideshow) - Unified System */}
+            {banners && banners.length > 0 && (
+              <div className="relative group overflow-hidden rounded-2xl md:rounded-3xl border-4 border-black h-[180px] sm:h-[250px] md:h-[400px] bg-black mb-1 md:mb-6 shadow-[10px_10px_0px_rgba(0,0,0,0.1)]">
+                <AnimatePresence mode="wait">
+                   <motion.div
+                     key={currentBanner}
+                     initial={{ opacity: 0 }}
+                     animate={{ opacity: 1 }}
+                     exit={{ opacity: 0 }}
+                     transition={{ duration: 0.6, ease: "linear" }}
+                     className="absolute inset-0"
+                   >
+                     {banners[currentBanner].link ? (
+                       <Link to={banners[currentBanner].link} className="block w-full h-full">
+                         <img 
+                           src={banners[currentBanner].image} 
+                           className="w-full h-full object-cover" 
+                           style={{ objectPosition: banners[currentBanner].position || 'center' }}
+                         />
+                         <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
+                       </Link>
+                     ) : (
+                       <div className="w-full h-full">
+                         <img 
+                           src={banners[currentBanner].image} 
+                           className="w-full h-full object-cover" 
+                           style={{ objectPosition: banners[currentBanner].position || 'center' }}
+                         />
+                         <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
+                       </div>
+                     )}
+                   </motion.div>
+                </AnimatePresence>
 
-                {/* Banner Controls */}
-                <div className="absolute bottom-6 left-1/2 -translate-x-1/2 z-20 flex gap-3">
-                   {settings.bannerImages.map((_, idx) => (
-                     <button 
-                      key={idx}
-                      onClick={() => setCurrentBanner(idx)}
-                      className={`h-3 rounded-full border-2 border-black transition-all ${idx === currentBanner ? 'w-10 bg-[var(--c-lime)]' : 'w-3 bg-white/50 hover:bg-white'}`}
-                     />
-                   ))}
+                {/* Controls - Hidden on mobile, show on hover on desktop */}
+                <div className="absolute inset-y-0 left-0 hidden md:flex items-center px-4 z-20 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                   <button onClick={prevBanner} className="w-10 h-10 bg-black/20 backdrop-blur-md border-2 border-white/30 text-white flex items-center justify-center hover:bg-white hover:text-black transition-all rounded-full">
+                     <ChevronLeft className="w-6 h-6" />
+                   </button>
                 </div>
-                
-                {/* Visual Flair */}
-                <div className="absolute top-4 left-4 z-20 bg-black text-[var(--c-lime)] px-4 py-1 border-2 border-[var(--c-lime)] font-black uppercase text-[10px] tracking-[0.2em] shadow-[4px_4px_0px_#000]">
-                   Now
+                <div className="absolute inset-y-0 right-0 hidden md:flex items-center px-4 z-20 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                   <button onClick={nextBanner} className="w-10 h-10 bg-black/20 backdrop-blur-md border-2 border-white/30 text-white flex items-center justify-center hover:bg-white hover:text-black transition-all rounded-full">
+                     <ChevronRight className="w-6 h-6" />
+                   </button>
                 </div>
               </div>
             )}
@@ -274,7 +294,7 @@ export default function GamesPage() {
                   onClick={() => setShowFavoritesOnly(!showFavoritesOnly)}
                   className={`flex-1 lg:flex-none flex justify-center items-center gap-1 text-[10px] md:text-xs font-bold uppercase px-2 py-1.5 md:px-4 md:py-2 border-2 md:border-4 border-black shadow-[2px_2px_0px_#000] md:shadow-[4px_4px_0px_#000] hover:translate-y-[-2px] hover:shadow-[4px_4px_0px_#000] md:hover:shadow-[6px_6px_0px_#000] active:translate-y-0 transition-all ${showFavoritesOnly ? 'bg-[var(--c-lime)] text-black' : 'bg-red-500 text-white'}`}
                 >
-                  <Heart className={`w-3 h-3 md:w-4 md:h-4 ${showFavoritesOnly ? 'fill-black' : 'fill-white'}`} />
+                  <Heart className={`w-3.5 h-3.5 md:w-4.5 md:h-4.5 ${showFavoritesOnly ? 'fill-black' : 'fill-white'}`} />
                   {showFavoritesOnly ? t("All", "الكل") : `${t("Favorites", "المفضلة")} (${favorites.length})`}
                 </button>
               )}
@@ -283,13 +303,9 @@ export default function GamesPage() {
                 to="/community"
                 className="group relative flex-1 lg:flex-none overflow-hidden"
               >
-                {/* Shadow layer */}
                 <div className="absolute inset-0 bg-[var(--c-lime)] translate-x-1.5 translate-y-1.5 md:translate-x-2 md:translate-y-2 border-2 md:border-4 border-black group-hover:translate-x-0 group-hover:translate-y-0 transition-transform duration-200" />
-                {/* Main button */}
                 <div className="relative flex items-center justify-center gap-2 bg-black text-[var(--c-lime)] border-2 md:border-4 border-black px-3 py-2 md:px-5 md:py-2.5 group-hover:-translate-y-px group-hover:-translate-x-px transition-transform duration-200">
-                  {/* Shimmer sweep */}
                   <div className="absolute inset-0 -skew-x-12 bg-gradient-to-r from-transparent via-[var(--c-lime)]/10 to-transparent translate-x-[-200%] group-hover:translate-x-[200%] transition-transform duration-700 ease-in-out" />
-                  {/* Pulsing live dot */}
                   <span className="relative flex h-2 w-2 shrink-0">
                     <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[var(--c-lime)] opacity-75" />
                     <span className="relative inline-flex rounded-full h-2 w-2 bg-[var(--c-lime)]" />
@@ -309,7 +325,7 @@ export default function GamesPage() {
             <div className="section-container animate-in fade-in slide-in-from-bottom-4 duration-700">
               <div className={`flex items-center gap-3 md:gap-4 mb-6 md:mb-10 border-b-8 border-black pb-4 ${lang === 'ar' ? 'flex-row-reverse text-right' : ''}`}>
                 <div className="w-12 h-12 md:w-16 md:h-16 bg-black flex items-center justify-center border-4 border-black shadow-[6px_6px_0px_var(--c-orange)] -rotate-3 hover:rotate-3 transition-transform">
-                  <Gamepad2 className="w-6 h-6 md:w-8 md:h-8 text-[var(--c-orange)]" />
+                  <Flame className="w-6 h-6 md:w-8 md:h-8 text-[var(--c-orange)]" />
                 </div>
                 <h2 className="text-3xl md:text-5xl font-black uppercase tracking-tight">
                   {lang === 'ar' ? gamesSection.titleAr : gamesSection.titleEn}
@@ -356,7 +372,6 @@ export default function GamesPage() {
 
                 {gamesSection.data.map((g, i) => {
                   const slug = slugify(g.name);
-                  // Only show monthly discount on the specific game the user selected
                   const isMonthly = isMonthlyConfirmed && (
                     monthlySelectedGameId === g.id ||
                     monthlySelectedGameId === slug
@@ -372,7 +387,6 @@ export default function GamesPage() {
                     >
                       <img src={g.image} alt={g.name} loading="lazy" className="absolute inset-0 w-full h-full object-cover z-0" />
                       
-                      {/* Discount Badge */}
                       {totalDiscount > 0 && (
                         <div className="absolute top-1 left-1 md:top-2 md:left-2 bg-red-600 text-white text-[10px] md:text-xs font-black px-1.5 py-0.5 md:px-2 md:py-1 rounded-sm shadow-md z-20 flex flex-col items-center">
                           <span className="leading-none">-{totalDiscount}%</span>
@@ -380,7 +394,6 @@ export default function GamesPage() {
                         </div>
                       )}
 
-                      {/* Favorite Toggle */}
                       <button
                         onClick={(e) => {
                           e.preventDefault();
@@ -397,10 +410,8 @@ export default function GamesPage() {
               </div>
             </div>
 
-            {/* Services Folder Component */}
             <div className="section-container">
                <div className="flex flex-col gap-6">
-                  {/* The Folder "Icon" Card — Refined & Sleeker */}
                   <div 
                     onClick={() => setShowServicesFolder(true)}
                     className="relative w-full max-w-sm mx-auto cursor-pointer group transition-all duration-500"
@@ -425,7 +436,6 @@ export default function GamesPage() {
             </div>
           </div>
 
-          {/* Services Folder Window (Modal) */}
           {showServicesFolder && (
             <div className="fixed inset-0 z-[150] flex items-center justify-center p-4 bg-black/60 backdrop-blur-md animate-in fade-in duration-300">
                <div className="relative w-full max-w-4xl bg-[#fffbf0] border-8 border-black shadow-[20px_20px_0px_#000] flex flex-col max-h-[85vh] overflow-hidden">
@@ -441,20 +451,19 @@ export default function GamesPage() {
                      </button>
                   </div>
                   
-                  <div className="flex-1 overflow-y-auto p-6 md:p-10 space-y-10">
-                     {/* Increased Grid Size & Bold Text */}
-                     <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-6 md:gap-8">
+                  <div className="flex-1 overflow-y-auto p-4 md:p-10 space-y-6 md:space-y-10">
+                     <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-3 md:gap-8">
                         {allServices.map((g, i) => (
-                           <div key={i} className="flex flex-col items-center gap-3 group">
+                           <div key={i} className="flex flex-col items-center gap-2 md:gap-3 group">
                               <button 
                                 onClick={() => setActiveService(g)}
-                                className="relative w-full aspect-square overflow-hidden rounded-3xl border-4 border-black shadow-[6px_6px_0px_#000] group-hover:shadow-[10px_10px_0px_var(--c-orange)] group-hover:-translate-y-2 transition-all duration-300 bg-white p-0"
+                                className="relative w-full aspect-square overflow-hidden rounded-xl md:rounded-3xl border-2 md:border-4 border-black shadow-[4px_4px_0px_#000] md:shadow-[6px_6px_0px_#000] group-hover:shadow-[8px_8px_0px_var(--c-orange)] group-hover:-translate-y-1 md:group-hover:-translate-y-2 transition-all duration-300 bg-white p-0"
                               >
                                 <img src={g.image} alt={g.name} className="absolute inset-0 w-full h-full object-cover group-hover:scale-110 transition-all duration-300" />
                                 <div className="absolute inset-0 bg-black/20 group-hover:bg-transparent transition-colors" />
                               </button>
-                              <div className="bg-black px-3 py-1 rounded-full shadow-[2px_2px_0px_var(--c-lime)]">
-                                 <span className="text-[9px] md:text-[11px] font-black uppercase text-center leading-none text-white tracking-wider whitespace-nowrap">
+                              <div className="text-center mt-1">
+                                 <span className="text-[10px] md:text-[14px] font-black uppercase leading-tight text-black tracking-tight whitespace-nowrap">
                                     {g.name}
                                  </span>
                               </div>
@@ -462,13 +471,13 @@ export default function GamesPage() {
                         ))}
                      </div>
 
-                     <div className="bg-black p-8 border-8 border-black shadow-[12px_12px_0px_var(--c-lime)] text-center flex flex-col items-center gap-4">
-                        <h4 className="text-xl md:text-3xl font-black uppercase text-white">{t("Need Custom Support?", "هل تحتاج لدعم خاص؟")}</h4>
+                     <div className="bg-black p-5 md:p-8 border-4 md:border-8 border-black shadow-[8px_8px_0px_var(--c-lime)] md:shadow-[12px_12px_0px_var(--c-lime)] text-center flex flex-col items-center gap-3 md:gap-4">
+                        <h4 className="text-lg md:text-3xl font-black uppercase text-white">{t("Need Custom Support?", "هل تحتاج لدعم خاص؟")}</h4>
                         <button 
                           onClick={() => window.open(`https://wa.me/${settings.whatsappNumber}?text=${encodeURIComponent(t("Hello, I want to inquire about your special services.", "مرحباً، أريد الاستفسار عن خدماتكم المميزة."))}`, "_blank")}
-                          className="bg-[var(--c-lime)] text-black px-8 py-3 border-4 border-black font-black uppercase text-sm shadow-[4px_4px_0px_white] hover:translate-y-[-2px] transition-all flex items-center gap-2"
+                          className="w-full sm:w-auto bg-[var(--c-lime)] text-black px-6 md:px-8 py-2.5 md:py-3 border-2 md:border-4 border-black font-black uppercase text-[10px] md:text-sm shadow-[3px_3px_0px_white] md:shadow-[4px_4px_0px_white] hover:translate-y-[-2px] transition-all flex items-center justify-center gap-2"
                         >
-                          <MessageCircle className="w-5 h-5" />
+                          <MessageCircle className="w-4 h-4 md:w-5 md:h-5" />
                           {t("Contact via WhatsApp", "تواصل عبر الواتساب")}
                         </button>
                      </div>
@@ -477,7 +486,6 @@ export default function GamesPage() {
             </div>
           )}
 
-          {/* Service Choice Modal */}
           {activeService && (
             <div className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in zoom-in duration-200">
                <div className="relative w-full max-w-sm bg-white border-8 border-black shadow-[15px_15px_0px_#000] p-8">
@@ -543,7 +551,6 @@ export default function GamesPage() {
             </div>
           )}
 
-          {/* Active Chat Modal (Overlay on current page) */}
           {activeChatOrderId && (
             <UserOrderChatModal 
               orderId={activeChatOrderId} 
@@ -559,9 +566,6 @@ export default function GamesPage() {
           )}
         </div>
       </div>
-
-
-
 
       {/* Scroll to Top Button */}
       <button
@@ -579,7 +583,6 @@ export default function GamesPage() {
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
           <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" />
           <div className="relative w-full max-w-sm mx-auto animate-in fade-in zoom-in duration-300">
-            {/* Shadow */}
             <div className="absolute inset-0 bg-[var(--c-orange)] translate-x-3 translate-y-3 border-4 border-[var(--c-ink)]" />
             
             <div className="relative border-4 border-[var(--c-ink)] p-8 text-center flex flex-col items-center justify-center min-h-[250px]" style={{ backgroundColor: "var(--c-bg)" }}>

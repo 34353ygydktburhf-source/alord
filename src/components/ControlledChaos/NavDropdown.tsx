@@ -1,10 +1,12 @@
 import React, { useState, useRef, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { Home, Gamepad2, User, ChevronDown, Menu } from "lucide-react";
+import { Home, Gamepad2, User, ChevronDown, Menu, Info } from "lucide-react";
 import { useLang } from "./LangContext";
+import { StoreBioDialog } from "./StoreBioDialog";
 
 export function NavDropdown() {
   const [isOpen, setIsOpen] = useState(false);
+  const [isBioOpen, setIsBioOpen] = useState(false);
   const { t, lang } = useLang();
   const dropdownRef = useRef<HTMLDivElement>(null);
 
@@ -41,7 +43,7 @@ export function NavDropdown() {
                 key={idx}
                 to={item.path}
                 onClick={() => setIsOpen(false)}
-                className={`flex items-center gap-2.5 px-3 py-2.5 hover:bg-[var(--c-lime)] border-b-2 border-black last:border-b-0 transition-colors group`}
+                className={`flex items-center gap-2.5 px-3 py-2.5 hover:bg-[var(--c-lime)] border-b-2 border-black transition-colors group`}
               >
                 <item.icon className="w-4 h-4 group-hover:scale-110 transition-transform shrink-0" />
                 <span className="font-bold uppercase text-xs">
@@ -49,9 +51,12 @@ export function NavDropdown() {
                 </span>
               </Link>
             ))}
+            
           </div>
         </div>
       )}
+
+      <StoreBioDialog isOpen={isBioOpen} onOpenChange={setIsBioOpen} />
     </div>
   );
 }

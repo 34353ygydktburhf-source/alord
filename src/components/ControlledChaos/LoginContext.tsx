@@ -1,5 +1,7 @@
 import React, { createContext, useContext, useState, ReactNode, useEffect } from "react";
 import { useNotifications } from "./NotificationContext";
+import { auth, isFirebaseConfigured } from "@/lib/firebase";
+import { onAuthStateChanged, signOut, signInWithPopup, GoogleAuthProvider, signInAnonymously } from "firebase/auth";
 
 interface UserData {
   id: string;
@@ -7,6 +9,7 @@ interface UserData {
   contact: string;
   method: "email" | "phone" | "google";
   date: string;
+  avatar?: string;
 }
 
 export interface SavedAccount {
@@ -49,6 +52,30 @@ export function LoginProvider({ children }: { children: ReactNode }) {
   const [savedAccounts, setSavedAccounts] = useState<SavedAccount[]>([]);
 
   useEffect(() => {
+    // 1. Firebase Auth check
+    if (isFirebaseConfigured && auth) {
+      const unsubscribe = onAuthStateChanged(auth, (user) => {
+        if (user) {
+          setIsLoggedIn(true);
+          setUserType("user");
+          setUserData({
+            id: user.uid,
+            name: user.displayName || user.email?.split("@")[0] || "User",
+            contact: user.email || user.phoneNumber || "",
+            method: "google",
+            date: new Date(user.metadata.creationTime || Date.now()).toLocaleDateString(),
+            avatar: user.photoURL || `https://api.dicebear.com/7.x/bottts/svg?seed=${user.uid}`
+          });
+        } else {
+          setIsLoggedIn(false);
+          setUserType(null);
+          setUserData(null);
+        }
+      });
+      return () => unsubscribe();
+    }
+
+    // 2. Fallback to LocalStorage (Mock Backend)
     const savedLogin = localStorage.getItem("is_logged_in");
     const savedUserType = localStorage.getItem("user_type");
     const savedUserData = localStorage.getItem("user_data");
@@ -62,7 +89,6 @@ export function LoginProvider({ children }: { children: ReactNode }) {
         try {
           const parsedData = JSON.parse(savedUserData);
           if (parsedData && typeof parsedData === 'object') {
-            // Patch: if user has no ID, generate one
             if (!parsedData.id) {
               parsedData.id = `AL-${Math.floor(10000 + Math.random() * 90000)}`;
               localStorage.setItem("user_data", JSON.stringify(parsedData));
@@ -97,7 +123,29 @@ export function LoginProvider({ children }: { children: ReactNode }) {
   const openProfile = () => setIsProfileOpen(true);
   const closeProfile = () => setIsProfileOpen(false);
 
-  const login = (type: "user" | "guest", data?: Omit<UserData, 'id'> & { id?: string }) => {
+  const login = async (type: "user" | "guest", data?: Omit<UserData, 'id'> & { id?: string }) => {
+    if (isFirebaseConfigured && auth) {
+      try {
+        if (type === "user") {
+          const provider = new GoogleAuthProvider();
+          await signInWithPopup(auth, provider);
+          // State will be updated by onAuthStateChanged listener
+          addNotification("مرحباً بك مجدداً! 👋", "تم تسجيل الدخول بنجاح عبر حساب جوجل.", "success");
+        } else if (type === "guest") {
+          await signInAnonymously(auth);
+          // State updated by onAuthStateChanged
+          addNotification("دخول كضيف 🕵️", "أهلاً بك! يمكنك تصفح الموقع بالكامل كضيف الآن.", "info");
+        }
+        closeLogin();
+        return;
+      } catch (error: any) {
+        console.error("Firebase Auth Error:", error);
+        addNotification("خطأ في تسجيل الدخول", error.message, "error");
+        return;
+      }
+    }
+
+    // Fallback to LocalStorage (Mock Backend)
     setIsLoggedIn(true);
     setUserType(type);
     localStorage.setItem("is_logged_in", "true");
@@ -106,7 +154,8 @@ export function LoginProvider({ children }: { children: ReactNode }) {
     if (data) {
       const finalData: UserData = {
         ...data,
-        id: data.id || `AL-${Math.floor(10000 + Math.random() * 90000)}`
+        id: data.id || `AL-${Math.floor(10000 + Math.random() * 90000)}`,
+        avatar: data.avatar || `https://api.dicebear.com/7.x/bottts/svg?seed=${data.id || Math.random()}`
       } as UserData;
 
       setUserData(finalData);
@@ -114,6 +163,7 @@ export function LoginProvider({ children }: { children: ReactNode }) {
       localStorage.setItem("user_name", finalData.name);
       localStorage.setItem("user_contact", finalData.contact);
       localStorage.setItem("user_id", finalData.id);
+      if (finalData.avatar) localStorage.setItem("user_avatar", finalData.avatar);
       
       addNotification(
          "مرحباً بك مجدداً! 👋", 
@@ -126,11 +176,13 @@ export function LoginProvider({ children }: { children: ReactNode }) {
         name: "Guest",
         contact: "Anonymous Access",
         method: "google",
-        date: new Date().toLocaleDateString()
+        date: new Date().toLocaleDateString(),
+        avatar: `https://api.dicebear.com/7.x/bottts/svg?seed=guest-${Math.random()}`
       };
       setUserData(guestData);
       localStorage.setItem("user_data", JSON.stringify(guestData));
       localStorage.setItem("user_id", guestData.id);
+      if (guestData.avatar) localStorage.setItem("user_avatar", guestData.avatar);
       
       addNotification(
         "دخول كضيف 🕵️", 
@@ -143,6 +195,17 @@ export function LoginProvider({ children }: { children: ReactNode }) {
   };
 
   const logout = () => {
+    if (isFirebaseConfigured && auth) {
+      signOut(auth).then(() => {
+        setIsLoggedIn(false);
+        setUserType(null);
+        setUserData(null);
+        setSavedAccounts([]);
+        closeLogoutConfirm();
+      }).catch(console.error);
+      return;
+    }
+
     setIsLoggedIn(false);
     setUserType(null);
     setUserData(null);
@@ -152,6 +215,7 @@ export function LoginProvider({ children }: { children: ReactNode }) {
     localStorage.removeItem("user_data");
     localStorage.removeItem("user_contact");
     localStorage.removeItem("user_name");
+    localStorage.removeItem("user_avatar");
     localStorage.removeItem("saved_accounts");
     closeLogoutConfirm();
   };

@@ -14,9 +14,18 @@ export function GlobalStyles() {
           --c-orange: #ff5e00;
         }
 
+        html, body {
+          max-width: 100vw;
+          overflow-x: hidden;
+          margin: 0;
+          padding: 0;
+          position: relative;
+        }
+
         [lang="ar"] {
           font-family: 'Cairo', sans-serif;
           line-height: 1.6;
+          direction: rtl;
         }
 
         .price-text {

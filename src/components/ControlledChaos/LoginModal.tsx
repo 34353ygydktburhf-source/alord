@@ -4,6 +4,8 @@ import { useLogin } from "./LoginContext";
 import { useLang } from "./LangContext";
 import { useWallet } from "./WalletContext";
 import { useAdminFinance } from "./AdminFinanceContext";
+import { auth, isFirebaseConfigured } from "@/lib/firebase";
+import { signInWithPopup, GoogleAuthProvider } from "firebase/auth";
 
 export function LoginModal() {
   const { isLoginOpen, closeLogin, login } = useLogin();
@@ -58,8 +60,45 @@ export function LoginModal() {
     }, 1500);
   };
 
-  const handleGoogleLogin = () => {
+  const handleGoogleLogin = async () => {
     setStatus("loading");
+    
+    if (isFirebaseConfigured && auth) {
+      try {
+        const provider = new GoogleAuthProvider();
+        const result = await signInWithPopup(auth, provider);
+        const user = result.user;
+        
+        const existingUser = crmUsers.find(u => u.contact === user.email);
+        const newUserData = {
+          name: user.displayName || user.email?.split("@")[0] || "Google User",
+          contact: user.email || "",
+          method: "google" as const,
+          date: new Date(user.metadata.creationTime || Date.now()).toLocaleDateString(),
+          avatar: user.photoURL || `https://api.dicebear.com/7.x/bottts/svg?seed=${user.uid}`
+        };
+
+        if (existingUser) {
+          // If returning user, LoginContext listener will handle the session
+          // We just need to close the modal
+          closeLogin();
+          setStatus("idle");
+        } else {
+          // If new user, show the welcome gift!
+          // We won't close the modal yet.
+          const newCode = "WELCOME";
+          setGiftCodeGenerated(newCode);
+          setStatus("success");
+          setPendingUserData({ ...newUserData, id: user.uid });
+        }
+      } catch (error) {
+        console.error("Google login failed", error);
+        setStatus("idle");
+      }
+      return;
+    }
+
+    // Fallback Mock Behavior
     setTimeout(() => {
       const mockGoogleContact = "google_account@gmail.com";
       const existingUser = crmUsers.find(u => u.contact === mockGoogleContact);

@@ -220,14 +220,17 @@ export default function ProfilePage() {
               <div className="mx-auto md:mx-0">
                 <StatusRing shape="square" size="lg">
                   <div className={`relative p-1 border-4 border-black bg-[#fffbf0] shrink-0 ${isVIP ? 'animate-pulse' : ''} shadow-[4px_4px_0px_#000]`}>
-                    <div className="absolute inset-0 -m-2 border-4 border-dashed border-black/20" />
                     <div 
-                      className="w-24 h-24 md:w-32 md:h-32 bg-[#fffbf0] flex items-center justify-center border-4 border-black relative"
+                      className="w-24 h-24 md:w-32 md:h-32 bg-[#fffbf0] flex items-center justify-center border-4 border-black relative overflow-hidden"
                       style={{ borderColor: levelInfo.color }}
                     >
-                      <User className="w-12 h-12 md:w-16 md:h-16 text-black opacity-20" />
+                      {userData?.avatar ? (
+                        <img src={userData.avatar} alt="Profile" className="w-full h-full object-cover" />
+                      ) : (
+                        <User className="w-12 h-12 md:w-16 md:h-16 text-black opacity-20" />
+                      )}
                       {isVIP && (
-                        <div className="absolute -top-3 -right-3 bg-[#ff5e00] text-black font-black text-[10px] px-2 py-1 border-2 border-black rotate-12 shadow-[2px_2px_0px_#000]">
+                        <div className="absolute -top-3 -right-3 bg-[#ff5e00] text-black font-black text-[10px] px-2 py-1 border-2 border-black rotate-12 shadow-[2px_2px_0px_#000] z-10">
                           VIP
                         </div>
                       )}

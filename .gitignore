@@ -7,10 +7,21 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
+# Dependencies
 node_modules
+.pnpm-store
+
+# Build artifacts
 dist
 dist-ssr
-*.local
+*.tsbuildinfo
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+.env.development
+.env.production
 
 # Editor directories and files
 .vscode/*
@@ -22,3 +33,12 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Scratch and temporary files
+scratch/
+old_file.txt
+test.html
+chk.py
+build_error.log
+build_output.log
+build-error.log

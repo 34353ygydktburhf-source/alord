@@ -5,6 +5,7 @@ import { useLang } from "./LangContext";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useLogin } from "./LoginContext";
 import { useSettings } from "./SettingsContext";
+import { SiteLogo } from "@/components/ControlledChaos/SiteLogo";
 
 type Message = {
   id: string;
@@ -655,8 +656,8 @@ export function FaqChatWidget() {
           {/* Header */}
           <div className="shrink-0 flex items-center justify-between p-4 border-b-4 border-[var(--c-ink)] bg-[var(--c-lime)] relative z-20">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-[var(--c-ink)] rounded-full flex items-center justify-center text-[var(--c-bg)] overflow-hidden border-2 border-[var(--c-ink)]">
-                <Gamepad2 className="w-5 h-5" />
+              <div className="w-10 h-10 flex items-center justify-center overflow-hidden">
+                <SiteLogo className="w-full h-full object-contain" />
               </div>
               <div>
                 <div className="flex items-center gap-1.5">

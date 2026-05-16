@@ -39,6 +39,10 @@ import { GlobalStyles } from "@/components/ControlledChaos/GlobalStyles";
 import { AdminGuide } from "@/components/ControlledChaos/AdminGuide";
 import { useWallet, GemPackage } from "@/components/ControlledChaos/WalletContext";
 import { useMonthlyStore } from "@/components/ControlledChaos/MonthlyStoreContext";
+import { useBanners } from "@/components/ControlledChaos";
+import { UserOrderChatModal } from "@/components/ControlledChaos/UserOrderChatModal";
+import { AdminSidebar } from "@/components/Admin/AdminSidebar";
+import { AdminOverview } from "@/components/Admin/AdminOverview";
 
 // --- Helper Components for the Overhaul ---
 const NavButton = ({ id, active, icon: Icon, label, badge, onClick, colorClass }: any) => {
@@ -125,6 +129,7 @@ export default function AdminDashboard() {
   const { addNotification } = useNotifications();
   const { createGiftCode, gemPackages, addGemPackage, deleteGemPackage, updateGemPackage, addGemsToUser } = useWallet();
   const { probabilities: monthlyProbs, setProbabilityConfig, activeGames: monthlyGames, isEventActive, setEventActive, resetEvent, setActiveGames } = useMonthlyStore();
+  const { banners, addBanner, updateBanner, removeBanner } = useBanners();
   const pendingPostsCount = posts.filter(p => p.status === 'pending').length;
   const pendingComplaintsCount = complaints.filter(c => c.status === 'pending').length;
 
@@ -165,7 +170,7 @@ export default function AdminDashboard() {
     }
 
     if (copyOnly) {
-      addNotification(lang === 'ar' ? "تم النسخ" : "Copied", `تم تفعيل ونسخ الكود: ${codeStr} بقيمة ${giftCodeAmount} جوهرة.`, "success");
+      addNotification(lang === 'ar' ? "تم النسخ" : "Copied", `تم تفعيل ونسخ الكود: ${codeStr} بقيمة ${giftCodeAmount} جوهرة.`, "success", undefined, undefined, true);
     } else {
       publishDevPost({
         title: "🎁 كود هدايا جديد!",
@@ -173,7 +178,7 @@ export default function AdminDashboard() {
         images: [],
         giftCode: codeStr
       } as any);
-      addNotification(lang === 'ar' ? "تم النشر" : "Published", `تم الانتهاء: الكود ${codeStr} نُسخ ونُشر كموضوع على مجتمع AL LORD!`, "success");
+      addNotification(lang === 'ar' ? "تم النشر" : "Published", `تم الانتهاء: الكود ${codeStr} نُسخ ونُشر كموضوع على مجتمع AL LORD!`, "success", undefined, undefined, true);
     }
   };
 
@@ -181,7 +186,7 @@ export default function AdminDashboard() {
     if (editingGemPkg) {
       updateGemPackage(editingGemPkg.id, editingGemPkg);
       setEditingGemPkg(null);
-      addNotification("تم التحديث", "تم تحديث باقة الجواهر بنجاح", "success");
+      addNotification("تم التحديث", "تم تحديث باقة الجواهر بنجاح", "success", undefined, undefined, true);
     } else {
       if (newGemPkg.name && newGemPkg.price) {
         addGemPackage({
@@ -194,7 +199,7 @@ export default function AdminDashboard() {
           color: newGemPkg.color || "#fffbf0"
         } as GemPackage);
         setNewGemPkg({ name: "", nameEn: "", gems: 100, price: 1.5, popular: false, color: "#fffbf0" });
-        addNotification("تمت الإضافة", "تمت إضافة باقة الجواهر بنجاح", "success");
+        addNotification("تمت الإضافة", "تمت إضافة باقة الجواهر بنجاح", "success", undefined, undefined, true);
       }
     }
   };
@@ -210,7 +215,7 @@ export default function AdminDashboard() {
     }
   };
   
-  const [activeTab, setActiveTab] = useState<"orders" | "games" | "content" | "complaints" | "settings" | "coupons" | "stories" | "users" | "finance" | "gems" | "monthly">("orders");
+  const [activeTab, setActiveTab] = useState<"overview" | "orders" | "games" | "content" | "complaints" | "settings" | "coupons" | "stories" | "users" | "finance" | "gems" | "monthly" | "banners">("overview");
   const [pinInput, setPinInput] = useState("");
   const [errorMsg, setErrorMsg] = useState("");
   
@@ -233,6 +238,7 @@ export default function AdminDashboard() {
   
   // Modals/Chats
   const [activeAdminChat, setActiveAdminChat] = useState<{ id: string, name: string, postId?: string } | null>(null);
+  const [activeOrderChatId, setActiveOrderChatId] = useState<string | null>(null);
   const [selectedComplaintImage, setSelectedComplaintImage] = useState<string | null>(null);
   const [selectedOrderScreenshot, setSelectedOrderScreenshot] = useState<string | null>(null);
 
@@ -245,6 +251,10 @@ export default function AdminDashboard() {
     expiryDate: "",
     isActive: true
   });
+
+  // Banner States
+  const [newBanner, setNewBanner] = useState({ image: "", link: "", title: "", position: "center center" });
+  const [editingBannerId, setEditingBannerId] = useState<string | null>(null);
 
   // CRM States
   const [crmRatingFilter, setCrmRatingFilter] = useState("ALL");
@@ -687,6 +697,12 @@ export default function AdminDashboard() {
                               >
                                 <Edit className="w-3 h-3" /> {t("Manage", "إدارة")}
                               </button>
+                              <button 
+                                onClick={() => setActiveOrderChatId(order.id)}
+                                className="w-full bg-[var(--c-lime)] text-black px-3 py-2 text-[10px] font-black uppercase hover:bg-black hover:text-[var(--c-lime)] transition-colors flex items-center justify-center gap-1.5"
+                              >
+                                <MessageSquare className="w-3 h-3" /> {t("Open Chat", "فتح الدردشة")}
+                              </button>
                               {order.status !== 'pending' && (
                                  <button onClick={() => { if(confirm(t("Delete order record?", "حذف سجل الطلب؟"))) deleteOrder(order.id) }} className="text-[10px] font-black text-red-600 hover:underline uppercase text-center">{t("Delete Record", "حذف السجل")}</button>
                               )}
@@ -705,6 +721,182 @@ export default function AdminDashboard() {
               </div>
             </div>
           );
+      case "banners":
+        return (
+          <div className="animate-in fade-in slide-in-from-bottom-3 duration-500 space-y-8" dir={lang === 'ar' ? 'rtl' : 'ltr'}>
+            <SectionHeader 
+              icon={Image} 
+              title={t("Banner Slider", "إدارة البنرات")} 
+              subtitle={t("Manage interactive home page banners", "إدارة البنرات التفاعلية في الصفحة الرئيسية")} 
+              lang={lang}
+              action={
+                <button 
+                  onClick={() => {
+                    setEditingBannerId(null);
+                    setNewBanner({ image: "", link: "", title: "", position: "center" });
+                  }}
+                  className="px-6 py-3 bg-black text-[#ccff00] font-black uppercase text-sm border-4 border-black hover:bg-[#ccff00] hover:text-black transition-all shadow-[4px_4px_0px_rgba(0,0,0,0.3)]"
+                >
+                  <Plus className="w-4 h-4 mr-2 inline" /> {t("New Banner", "إضافة بنر")}
+                </button>
+              }
+            />
+
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+              {/* Add/Edit Form */}
+              <AdminCard title={editingBannerId ? t("Edit Banner", "تعديل بنر") : t("Add New Banner", "إضافة بنر جديد")} icon={PlusCircle} lang={lang}>
+                <div className="space-y-4">
+                  <div>
+                    <label className="block text-[10px] font-black uppercase mb-1 opacity-50">{t("Image URL", "رابط الصورة")}</label>
+                    <input 
+                      value={newBanner.image} 
+                      onChange={e => setNewBanner({...newBanner, image: e.target.value})} 
+                      className="w-full border-2 border-black p-2.5 font-bold text-xs" 
+                      placeholder="https://..."
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-black uppercase mb-1 opacity-50">{t("Redirect Link", "رابط التوجيه")}</label>
+                    <input 
+                      value={newBanner.link} 
+                      onChange={e => setNewBanner({...newBanner, link: e.target.value})} 
+                      className="w-full border-2 border-black p-2.5 font-bold text-xs" 
+                      placeholder="/games or https://..."
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-black uppercase mb-1 opacity-50">{t("Title (Optional)", "عنوان اختياري")}</label>
+                    <input 
+                      value={newBanner.title} 
+                      onChange={e => setNewBanner({...newBanner, title: e.target.value})} 
+                      className="w-full border-2 border-black p-2.5 font-bold text-xs" 
+                    />
+                  </div>
+                  
+                  <div className="space-y-6">
+                    <label className="block text-[10px] font-black uppercase opacity-50">{t("Focus Alignment", "توجيه التركيز")}</label>
+                    
+                    {/* Granular 3x3 Grid Control */}
+                    <div className="grid grid-cols-3 gap-1 bg-black p-1 border-4 border-black shadow-[4px_4px_0px_rgba(0,0,0,0.1)]">
+                      {[
+                        { val: "top left", icon: "↖" }, { val: "top center", icon: "↑" }, { val: "top right", icon: "↗" },
+                        { val: "center left", icon: "←" }, { val: "center center", icon: "•" }, { val: "center right", icon: "→" },
+                        { val: "bottom left", icon: "↙" }, { val: "bottom center", icon: "↓" }, { val: "bottom right", icon: "↘" }
+                      ].map((pos) => (
+                        <button
+                          key={pos.val}
+                          onClick={() => setNewBanner({...newBanner, position: pos.val})}
+                          className={`h-10 flex items-center justify-center font-black text-lg transition-all ${
+                            newBanner.position === pos.val 
+                              ? "bg-[var(--c-lime)] text-black" 
+                              : "bg-white/10 text-white hover:bg-white/20"
+                          }`}
+                        >
+                          {pos.icon}
+                        </button>
+                      ))}
+                    </div>
+
+                    {/* Dual Preview */}
+                    {newBanner.image && (
+                      <div className="space-y-4 pt-2">
+                        <div className="relative group">
+                          <span className="absolute top-2 left-2 z-10 bg-black text-white text-[8px] px-2 py-0.5 font-black uppercase border-2 border-white">Mobile (180px)</span>
+                          <div className="h-[100px] border-4 border-black overflow-hidden bg-black relative">
+                            <img src={newBanner.image} className="w-full h-full object-cover" style={{ objectPosition: newBanner.position }} />
+                            <div className="absolute inset-0 pointer-events-none flex items-center justify-center">
+                              <div 
+                                className="w-4 h-4 border-2 border-[var(--c-lime)] rounded-full bg-[var(--c-lime)]/30 absolute"
+                                style={{
+                                  left: newBanner.position.includes('left') ? '15%' : newBanner.position.includes('right') ? '85%' : '50%',
+                                  top: newBanner.position.includes('top') ? '15%' : newBanner.position.includes('bottom') ? '85%' : '50%',
+                                }}
+                              />
+                            </div>
+                          </div>
+                        </div>
+                        <div className="relative group">
+                          <span className="absolute top-2 left-2 z-10 bg-black text-white text-[8px] px-2 py-0.5 font-black uppercase border-2 border-white">Desktop (400px)</span>
+                          <div className="h-[180px] border-4 border-black overflow-hidden bg-black relative">
+                            <img src={newBanner.image} className="w-full h-full object-cover" style={{ objectPosition: newBanner.position }} />
+                            <div className="absolute inset-0 pointer-events-none flex items-center justify-center">
+                              <div 
+                                className="w-6 h-6 border-2 border-[var(--c-lime)] rounded-full bg-[var(--c-lime)]/30 absolute"
+                                style={{
+                                  left: newBanner.position.includes('left') ? '15%' : newBanner.position.includes('right') ? '85%' : '50%',
+                                  top: newBanner.position.includes('top') ? '15%' : newBanner.position.includes('bottom') ? '85%' : '50%',
+                                }}
+                              />
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  <button 
+                    onClick={() => {
+                      if (!newBanner.image) return alert("Please provide an image URL");
+                      if (editingBannerId) {
+                        updateBanner(editingBannerId, newBanner);
+                        setEditingBannerId(null);
+                      } else {
+                        addBanner(newBanner);
+                      }
+                      setNewBanner({ image: "", link: "", title: "", position: "center center" });
+                      addNotification(t("Success", "نجاح"), t("Banner saved successfully", "تم حفظ البنر بنجاح"), "success");
+                    }}
+                    className="w-full bg-black text-white py-4 font-black uppercase hover:bg-[var(--c-lime)] hover:text-black transition-all border-4 border-black shadow-[6px_6px_0px_rgba(0,0,0,0.2)] mt-4"
+                  >
+                    {editingBannerId ? t("Update Banner", "تحديث البيانات") : t("Publish Banner", "نشر البنر")}
+                  </button>
+                </div>
+              </AdminCard>
+
+              {/* Banners List */}
+              <div className="lg:col-span-2 space-y-4">
+                {banners.map(banner => (
+                  <div key={banner.id} className="bg-white border-4 border-black p-4 flex gap-6 items-center shadow-[6px_6px_0px_#000]">
+                    <div className="w-40 aspect-video border-2 border-black overflow-hidden bg-black shrink-0">
+                      <img src={banner.image} className="w-full h-full object-cover" />
+                    </div>
+                    <div className="flex-1">
+                      <h4 className="font-black uppercase text-lg">{banner.title || "No Title"}</h4>
+                      <p className="text-[10px] font-mono opacity-50 truncate">{banner.link}</p>
+                    </div>
+                    <div className="flex gap-2">
+                      <button 
+                        onClick={() => {
+                          setEditingBannerId(banner.id);
+                          setNewBanner({ 
+                            image: banner.image, 
+                            link: banner.link, 
+                            title: banner.title || "", 
+                            position: banner.position || "center" 
+                          });
+                        }}
+                        className="p-2 border-2 border-black hover:bg-blue-500 hover:text-white transition-all"
+                      >
+                        <Edit className="w-5 h-5" />
+                      </button>
+                      <button 
+                        onClick={() => {
+                          if (confirm("Delete this banner?")) {
+                            removeBanner(banner.id);
+                            addNotification("Deleted", "Banner removed", "warning");
+                          }
+                        }}
+                        className="p-2 border-2 border-black hover:bg-red-500 hover:text-white transition-all"
+                      >
+                        <Trash2 className="w-5 h-5" />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        );
       case "games":
         if (addingGame || editingGameId) {
           return (
@@ -737,7 +929,7 @@ export default function AdminDashboard() {
               </div>
 
               {/* ── Form Grid ── */}
-              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 xl:gap-8 items-start">
 
                 {/* ─── Col 1: Identity ─── */}
                 <div className="space-y-6">
@@ -1374,6 +1566,10 @@ export default function AdminDashboard() {
                         <input value={settings.siteName} onChange={e => updateSettings({ siteName: e.target.value })} className="w-full border-4 border-black p-3 font-bold text-sm bg-white focus:bg-[var(--c-lime)]/5 outline-none transition-all" /> 
                       </div>
                       <div className={lang === 'ar' ? 'text-right' : ''}> 
+                        <label className="block text-[10px] font-black uppercase mb-1 opacity-50">{t("Site Logo URL", "رابط شعار الموقع")}</label> 
+                        <input value={settings.siteLogo || ""} onChange={e => updateSettings({ siteLogo: e.target.value })} placeholder="https://..." className="w-full border-4 border-black p-3 font-bold text-sm bg-white focus:bg-[var(--c-lime)]/5 outline-none transition-all" /> 
+                      </div>
+                      <div className={lang === 'ar' ? 'text-right' : ''}> 
                         <label className="block text-[10px] font-black uppercase mb-1 opacity-50">{t("Announcement Banner", "الشريط الإعلاني العلوي")}</label> 
                         <input value={settings.announcementBanner} onChange={e => updateSettings({ announcementBanner: e.target.value })} placeholder="Leave empty to disable" className="w-full border-4 border-black p-3 font-bold text-sm bg-white focus:bg-[var(--c-lime)]/5 outline-none transition-all" /> 
                       </div>
@@ -1522,143 +1718,6 @@ export default function AdminDashboard() {
                   </AdminCard>
                </div>
 
-                {/* Store Banners */}
-                <AdminCard title={t("Marketing Banners", "بنرات المتجر")} icon={Image} lang={lang}>
-                   <div className="space-y-4 pt-2">
-                     <div className="flex gap-2 mb-4">
-                        <input 
-                          id="new-banner-url"
-                          placeholder="https://i.pinimg.com/1200x/5f/94/62/5f9462b41efd3fcbc02e568c9801b418.jpg" 
-                          className="flex-1 border-4 border-black p-3 font-bold text-xs outline-none focus:bg-[var(--c-lime)]/5"
-                        />
-                        <button 
-                          onClick={() => {
-                            const input = document.getElementById("new-banner-url") as HTMLInputElement;
-                            if(input.value) {
-                              updateSettings({ bannerImages: [...settings.bannerImages, { url: input.value, position: "center" }] });
-                              input.value = "";
-                            }
-                          }}
-                          className="bg-black text-white px-6 font-black uppercase text-xs border-4 border-black shadow-[4px_4px_0px_#000] active:translate-y-1 active:shadow-none"
-                        >
-                          Add
-                        </button>
-                     </div>
-                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                        {Array.isArray(settings.bannerImages) && settings.bannerImages.map((banner, idx) => {
-                          const b = typeof banner === 'string' ? { url: banner, position: 'center' } : banner;
-                          const positions = [
-                            { label: "↖", value: "top left" },
-                            { label: "↑", value: "top center" },
-                            { label: "↗", value: "top right" },
-                            { label: "←", value: "center left" },
-                            { label: "•", value: "center" },
-                            { label: "→", value: "center right" },
-                            { label: "↙", value: "bottom left" },
-                            { label: "↓", value: "bottom center" },
-                            { label: "↘", value: "bottom right" },
-                          ];
-                          return (
-                            <div key={idx} className="border-4 border-black overflow-hidden bg-white">
-                              {/* Header */}
-                              <div className="flex items-center justify-between px-3 py-2 bg-black text-white border-b-2 border-black">
-                                <span className="text-[9px] font-black uppercase tracking-widest opacity-70">Banner #{idx + 1}</span>
-                                <div className="flex items-center gap-2">
-                                  <span className="text-[9px] font-black bg-[var(--c-lime)] text-black px-2 py-0.5 uppercase">{b.position}</span>
-                                  <button 
-                                    onClick={() => {
-                                      const filtered = settings.bannerImages.filter((_, i) => i !== idx);
-                                      updateSettings({ bannerImages: filtered });
-                                    }}
-                                    className="w-6 h-6 bg-red-600 text-white border-2 border-red-400 flex items-center justify-center hover:bg-black transition-all"
-                                  >
-                                    <X className="w-3 h-3" />
-                                  </button>
-                                </div>
-                              </div>
-
-                              {/* Dual Preview */}
-                              <div className="p-3 space-y-2 bg-gray-50">
-                                {/* Mobile Preview */}
-                                <div>
-                                  <p className="text-[8px] font-black uppercase opacity-40 mb-1">📱 موبايل (180px)</p>
-                                  <div className="relative w-full overflow-hidden rounded border-2 border-black/20" style={{ height: '90px' }}>
-                                    <img 
-                                      src={b.url} 
-                                      className="w-full h-full object-cover transition-all duration-300"
-                                      style={{ objectPosition: b.position }}
-                                    />
-                                    <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
-                                    {/* Position indicator crosshair */}
-                                    <div className="absolute inset-0 pointer-events-none">
-                                      <div 
-                                        className="absolute w-4 h-4 border-2 border-[var(--c-lime)] rounded-full bg-[var(--c-lime)]/30"
-                                        style={{
-                                          left: b.position.includes('left') ? '8%' : b.position.includes('right') ? '88%' : '46%',
-                                          top: b.position.includes('top') ? '8%' : b.position.includes('bottom') ? '75%' : '42%',
-                                          transform: 'translate(-50%, -50%)'
-                                        }}
-                                      />
-                                    </div>
-                                  </div>
-                                </div>
-
-                                {/* Desktop Preview */}
-                                <div>
-                                  <p className="text-[8px] font-black uppercase opacity-40 mb-1">🖥️ ديسكتوب (400px)</p>
-                                  <div className="relative w-full overflow-hidden rounded border-2 border-black/20" style={{ height: '160px' }}>
-                                    <img 
-                                      src={b.url} 
-                                      className="w-full h-full object-cover transition-all duration-300"
-                                      style={{ objectPosition: b.position }}
-                                    />
-                                    <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
-                                    {/* Position indicator crosshair */}
-                                    <div className="absolute inset-0 pointer-events-none">
-                                      <div 
-                                        className="absolute w-5 h-5 border-2 border-[var(--c-lime)] rounded-full bg-[var(--c-lime)]/30"
-                                        style={{
-                                          left: b.position.includes('left') ? '8%' : b.position.includes('right') ? '88%' : '46%',
-                                          top: b.position.includes('top') ? '8%' : b.position.includes('bottom') ? '80%' : '46%',
-                                          transform: 'translate(-50%, -50%)'
-                                        }}
-                                      />
-                                    </div>
-                                  </div>
-                                </div>
-                              </div>
-
-                              {/* Position Control Grid */}
-                              <div className="p-3 border-t-2 border-black/10 bg-white">
-                                <p className="text-[9px] font-black uppercase opacity-50 mb-2">{t("Adjust Visible Area", "اضبط الجزء الظاهر")}</p>
-                                <div className="grid grid-cols-3 gap-1">
-                                  {positions.map((pos) => (
-                                    <button
-                                      key={pos.value}
-                                      onClick={() => {
-                                        const updated = settings.bannerImages.map((item, i) => {
-                                          const curr = typeof item === 'string' ? { url: item, position: 'center' } : item;
-                                          return i === idx ? { ...curr, position: pos.value } : curr;
-                                        });
-                                        updateSettings({ bannerImages: updated });
-                                      }}
-                                      className={`h-9 font-black text-base border-2 border-black transition-all ${
-                                        b.position === pos.value
-                                          ? 'bg-[var(--c-lime)] shadow-none translate-x-[1px] translate-y-[1px]'
-                                          : 'bg-white hover:bg-gray-100 shadow-[2px_2px_0px_#000] hover:shadow-none hover:translate-x-[1px] hover:translate-y-[1px]'
-                                      }`}
-                                    >
-                                      {pos.label}
-                                    </button>
-                                  ))}
-                                </div>
-                              </div>
-                            </div>
-                          );
-                        })}
-                     </div>
-                   </div>
-                </AdminCard>
 
                 {/* Advanced Payment Accounts */}
                 <AdminCard title={t("Payment Receiving Accounts", "حسابات استلام المدفوعات")} icon={Wallet} lang={lang}>
@@ -2187,7 +2246,7 @@ export default function AdminDashboard() {
                           if (!sendGemsId) return alert("Please enter User ID");
                           addGemsToUser(sendGemsId, sendGemsAmount, `تحويل إداري مباشر`);
                           setSendGemsId("");
-                          addNotification(t("Sent", "تم الإرسال"), t("Gems sent successfully", "تم إرسال الجواهر بنجاح"), "success");
+                          addNotification(t("Sent", "تم الإرسال"), t("Gems sent successfully", "تم إرسال الجواهر بنجاح"), "success", undefined, undefined, true);
                         }}
                         className="w-full bg-[#b084ff] text-white font-black uppercase py-4 border-4 border-black shadow-[6px_6px_0px_#000] hover:translate-y-1 hover:shadow-none active:translate-y-1.5 transition-all"
                       >
@@ -2442,10 +2501,10 @@ export default function AdminDashboard() {
                                     if(editingCouponId) {
                                        updateCoupon(editingCouponId, couponForm);
                                        setEditingCouponId(null);
-                                       addNotification(t("Updated", "تم التحديث"), t("Coupon updated successfully", "تم تحديث الكوبون بنجاح"), "success");
+                                       addNotification(t("Updated", "تم التحديث"), t("Coupon updated successfully", "تم تحديث الكوبون بنجاح"), "success", undefined, undefined, true);
                                     } else {
                                        addCoupon(couponForm);
-                                       addNotification(t("Created", "تم الإنشاء"), t("New coupon added", "تم إضافة كوبون جديد"), "success");
+                                       addNotification(t("Created", "تم الإنشاء"), t("New coupon added", "تم إضافة كوبون جديد"), "success", undefined, undefined, true);
                                     }
                                     setCouponForm({ code: "", discount: 0, type: "percentage", expiryDate: "", isActive: true });
                                  }}
@@ -2501,7 +2560,7 @@ export default function AdminDashboard() {
                                     <h4 className="font-black text-2xl uppercase mb-1 tracking-tighter flex items-center gap-2">
                                        {cp.code}
                                        <button 
-                                         onClick={() => { navigator.clipboard.writeText(cp.code); addNotification(t("Copied", "تم النسخ"), cp.code, "info"); }}
+                                         onClick={() => { navigator.clipboard.writeText(cp.code); addNotification(t("Copied", "تم النسخ"), cp.code, "info", undefined, undefined, true); }}
                                          className="p-1 hover:bg-black/5 rounded transition-colors"
                                        >
                                           <Copy className="w-4 h-4 opacity-30" />
@@ -2601,7 +2660,7 @@ export default function AdminDashboard() {
                         <button 
                           onClick={() => {
                             setEventActive(!isEventActive);
-                            addNotification("تم التحديث", isEventActive ? "تم إيقاف المتجر الشهري" : "تم تفعيل المتجر الشهري", "info");
+                             addNotification("تم التحديث", isEventActive ? "تم إيقاف المتجر الشهري" : "تم تفعيل المتجر الشهري", "info", undefined, undefined, true);
                           }}
                           className="w-full bg-black text-white py-4 font-black uppercase text-sm border-4 border-black hover:bg-[var(--c-lime)] hover:text-black transition-all shadow-[6px_6px_0px_var(--c-lime)]"
                         >
@@ -2685,7 +2744,7 @@ export default function AdminDashboard() {
 
                         <div>
                            <div className="flex justify-between mb-2">
-                              <span className="text-[10px] font-black uppercase">{t("Common (5% - 20%)", "شائع (5% - 20%)")}</span>
+                              <span className="text-[10px] font-black uppercase text-[var(--c-orange)]">{t("Common (5% - 20%)", "شائع (5% - 20%)")}</span>
                               <span className="text-xs font-black text-[var(--c-lime)]">{monthlyProbs.common}%</span>
                            </div>
                            <input 
@@ -2748,163 +2807,43 @@ export default function AdminDashboard() {
     };
 
     return (
-      <div className="min-h-screen bg-[var(--c-bg)] text-[var(--c-ink)] pb-20">
+      <div className={`min-h-screen bg-[var(--c-bg)] text-[var(--c-ink)] flex flex-col md:flex-row ${lang === 'ar' ? 'md:flex-row-reverse' : ''}`} dir={lang === 'ar' ? 'rtl' : 'ltr'}>
         <GlobalStyles />
-        {/* Admin Header */}
-        <div className="bg-black text-white border-b-8 border-[var(--c-orange)] p-6 sticky top-0 z-[60] shadow-xl" dir={lang === 'ar' ? 'rtl' : 'ltr'}>
-          <div className="max-w-[1600px] mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
-            <div className="flex items-center gap-4">
-              <Link to="/" className="w-12 h-12 bg-white flex items-center justify-center border-4 border-[var(--c-orange)] hover:scale-110 transition-transform">
-                 <ArrowLeft className="w-6 h-6 text-black" />
-              </Link>
-              <div className="flex items-center gap-3">
-                <ShieldAlert className="w-8 h-8 text-[var(--c-lime)]" />
-                <div>
-                  <h1 className="text-2xl md:text-3xl font-black uppercase leading-none tracking-tighter">Admin <span className="text-[var(--c-orange)] text-border">DASHBOARD</span></h1>
-                  <p className="text-xs font-bold uppercase tracking-widest opacity-70">Master Control Panel</p>
-                </div>
+        
+        <AdminSidebar 
+          activeTab={activeTab}
+          setActiveTab={setActiveTab}
+          pendingOrdersCount={pendingOrdersCount}
+          pendingPostsCount={pendingPostsCount}
+          pendingComplaintsCount={pendingComplaintsCount}
+          onLogout={logoutDev}
+          lang={lang}
+        />
+
+        <div className="flex-1 overflow-x-hidden min-h-screen flex flex-col">
+          {/* Mobile Header / Quick Back */}
+          <div className="md:hidden bg-black text-white p-4 flex justify-between items-center border-b-4 border-black">
+            <Link to="/" className="flex items-center gap-2 font-black uppercase text-xs">
+              <ArrowLeft className="w-4 h-4" /> Back
+            </Link>
+            <h1 className="font-black text-lg">AL LORD ADMIN</h1>
+          </div>
+
+          <div className="p-4 md:p-10 flex-1">
+            {activeTab === 'overview' ? (
+              <AdminOverview 
+                totalIncome={totalIncome}
+                pendingOrdersCount={pendingOrdersCount}
+                pendingComplaintsCount={pendingComplaintsCount}
+                totalUsers={crmUsers.length}
+                recentOrders={orders}
+                lang={lang}
+              />
+            ) : (
+              <div className="w-full bg-white border-4 border-black p-4 md:p-10 shadow-[12px_12px_0px_#000] min-h-[600px] animate-in fade-in slide-in-from-bottom-4 duration-500">
+                {renderTabContent()}
               </div>
-            </div>
-            
-            <div className="flex items-center gap-3">
-               <button 
-                onClick={logoutDev}
-                className="flex items-center gap-2 bg-red-600 text-white px-4 py-2 text-xs font-black uppercase border-2 border-white/20 hover:bg-black transition-colors"
-               >
-                 <LogOut className="w-4 h-4" /> {t("Lock Dashboard", "قفل اللوحة")}
-               </button>
-            </div>
-          </div>
-        </div>
-
-        {/* Top Navigation Bar - Refactored */}
-        <div className="bg-white border-b-4 border-black sticky top-[88px] md:top-[96px] z-50 shadow-lg overflow-x-auto no-scrollbar" dir={lang === 'ar' ? 'rtl' : 'ltr'}>
-          <div className="max-w-[1600px] mx-auto flex items-center gap-1 p-2 min-w-max">
-            <NavButton 
-              id="orders" 
-              active={(activeTab as string) === 'orders'} 
-              icon={ShoppingBag} 
-              label={t("Orders", "الطلبات")} 
-              badge={pendingOrdersCount}
-              onClick={setActiveTab}
-              colorClass="bg-[var(--c-lime)]"
-            />
-            <NavButton 
-              id="games" 
-              active={(activeTab as string) === 'games'} 
-              icon={Gamepad2} 
-              label={t("Products", "المنتجات")} 
-              onClick={setActiveTab}
-              colorClass="bg-[var(--c-orange)]"
-            />
-            <NavButton 
-              id="gems" 
-              active={(activeTab as string) === 'gems'} 
-              icon={Star} 
-              label={t("Gems", "الجواهر")} 
-              onClick={setActiveTab}
-              colorClass="bg-[#b084ff]"
-            />
-            <NavButton 
-              id="finance" 
-              active={(activeTab as string) === 'finance'} 
-              icon={TrendingUp} 
-              label={t("Finance", "المالية")} 
-              onClick={setActiveTab}
-              colorClass="bg-green-500"
-            />
-            <NavButton 
-              id="users" 
-              active={(activeTab as string) === 'users'} 
-              icon={Users} 
-              label={t("CRM", "العملاء")} 
-              onClick={setActiveTab}
-              colorClass="bg-blue-500"
-            />
-            <NavButton 
-              id="content" 
-              active={(activeTab as string) === 'content'} 
-              icon={Megaphone} 
-              label={t("Community", "المجتمع")} 
-              badge={pendingPostsCount}
-              onClick={setActiveTab}
-              colorClass="bg-[var(--c-purple)]"
-            />
-            <NavButton 
-              id="stories" 
-              active={(activeTab as string) === 'stories'} 
-              icon={Video} 
-              label={t("Stories", "الحالات")} 
-              onClick={setActiveTab}
-              colorClass="bg-[#ff5e00]"
-            />
-            <NavButton 
-              id="coupons" 
-              active={(activeTab as string) === 'coupons'} 
-              icon={Ticket} 
-              label={t("Coupons", "الخصومات")} 
-              onClick={setActiveTab}
-              colorClass="bg-yellow-400"
-            />
-            <NavButton 
-              id="monthly" 
-              active={(activeTab as string) === 'monthly'} 
-              icon={Calendar} 
-              label={t("Monthly Store", "متجر الشهر")} 
-              onClick={setActiveTab}
-              colorClass="bg-pink-400"
-            />
-            <NavButton 
-              id="complaints" 
-              active={(activeTab as string) === 'complaints'} 
-              icon={AlertTriangle} 
-              label={t("Support", "الشكاوي")} 
-              badge={pendingComplaintsCount}
-              onClick={setActiveTab}
-              colorClass="bg-red-500"
-            />
-            <NavButton 
-              id="settings" 
-              active={(activeTab as string) === 'settings'} 
-              icon={Settings} 
-              label={t("Settings", "الإعدادات")} 
-              onClick={setActiveTab}
-            />
-          </div>
-        </div>
-
-        <div className="max-w-[1600px] mx-auto px-4 sm:px-6 mt-8 flex flex-col gap-8 mb-20" dir={lang === 'ar' ? 'rtl' : 'ltr'}>
-          {/* Global Stats Row */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 animate-in fade-in slide-in-from-top-4 duration-700">
-             <StatMiniCard 
-                label={t("Total Sales", "إجمالي المبيعات")} 
-                value={`${totalIncome} ${settings.currencySymbol}`} 
-                icon={TrendingUp} 
-                color="bg-[var(--c-lime)]" 
-             />
-             <StatMiniCard 
-                label={t("Pending Orders", "طلبات معلقة")} 
-                value={pendingOrdersCount} 
-                icon={Clock} 
-                color="bg-[var(--c-orange)]" 
-             />
-             <StatMiniCard 
-                label={t("Total Users", "إجمالي العملاء")} 
-                value={crmUsers.length} 
-                icon={Users} 
-                color="bg-blue-400" 
-             />
-             <StatMiniCard 
-                label={t("Support Tickets", "تذاكر الدعم")} 
-                value={pendingComplaintsCount} 
-                icon={AlertTriangle} 
-                color="bg-red-500" 
-             />
-          </div>
-
-          {/* Content Area - Refactored to Full Width */}
-          <div className="w-full bg-white border-4 border-black p-4 md:p-10 shadow-[12px_12px_0px_#000] min-h-[600px]">
-            {renderTabContent()}
+            )}
           </div>
         </div>
 
@@ -2930,6 +2869,14 @@ export default function AdminDashboard() {
           <div className="fixed inset-0 z-[130]">
             <CommunityChat otherUserId={activeAdminChat.id} otherUserName={`Supervision: ${activeAdminChat.name}`} postId={activeAdminChat.postId} onClose={() => setActiveAdminChat(null)} />
           </div>
+        )}
+
+        {/* Order Chat Modal for Admin */}
+        {activeOrderChatId && (
+          <UserOrderChatModal 
+            orderId={activeOrderChatId} 
+            onClose={() => setActiveOrderChatId(null)} 
+          />
         )}
 
         {/* Admin Guide Integration */}

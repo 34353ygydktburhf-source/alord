@@ -78,79 +78,62 @@ function AnimatedCounter({ target, suffix = "+" }: { target: number; suffix?: st
   return <span ref={ref}>{count.toLocaleString()}{suffix}</span>;
 }
 
+import { useOrders } from "./OrderContext";
+import { useSettings } from "./SettingsContext";
+import { SiteLogo } from "./SiteLogo";
+
 export function RawStats() {
   const { t } = useLang();
+  const { orders } = useOrders();
+  const { settings } = useSettings();
+
+  const totalOrders = (orders?.length || 0) + (settings.baseOrderCount || 0);
+  const totalTransactions = orders.filter(o => o.status === 'done').length + (settings.baseTransactionCount || 0);
 
   const stats = [
-    { val: 850, label: t("ORDERS", "طلب"), note: t("AND COUNTING", "والعدد يزيد"), color: "bg-[var(--c-lime)]/20" },
-    { val: 1200, label: t("TRANSACTIONS", "معاملة"), note: t("COMPLETED", "مكتملة"), color: "bg-[var(--c-orange)]/20" },
-    { val: 99, label: t("SATISFACTION %", "رضا %"), note: t("ALWAYS", "دائماً"), suffix: "%", color: "bg-[var(--c-purple)]/20" },
-  ];
-
-  const payments = [
-    { name: "Vodafone Cash", icon: <PaymentIcons.VodafoneCash /> },
-    { name: "MasterCard", icon: <PaymentIcons.MasterCard /> },
-    { name: "InstaPay", icon: <PaymentIcons.InstaPay /> },
+    { val: totalOrders, label: t("ORDERS", "طلب"), note: t("AND COUNTING", "والعدد يزيد") },
+    { val: totalTransactions, label: t("TRANSACTIONS", "معاملة"), note: t("COMPLETED", "مكتملة") },
   ];
 
   return (
-    <section className="bg-[var(--c-ink)] text-[var(--c-bg)] border-y-4 border-[var(--c-lime)] overflow-hidden py-8">
-      {/* Row 1: Achievement Stats */}
-      <div className="pt-6 pb-10 border-b-2 border-white/10 px-6">
-        <div className="max-w-4xl mx-auto flex flex-row justify-center items-center gap-8 md:gap-20">
-          {stats.map((s, i) => (
-            <div key={i} className="flex flex-col items-center justify-center group flex-1">
-              <span className="text-4xl md:text-6xl font-black text-[var(--c-lime)] group-hover:scale-110 transition-transform">
-                <AnimatedCounter target={s.val} suffix={s.suffix || "+"} />
-              </span>
-              <span className="text-[10px] md:text-sm font-black uppercase tracking-widest mt-1 opacity-60 text-center">
-                {s.label}
-              </span>
-            </div>
-          ))}
-        </div>
+    <section className="relative bg-[var(--c-bg)] text-black overflow-hidden py-6 md:py-10 border-y-2 border-black/5">
+      {/* Grid Background */}
+      <div
+        className="absolute inset-0 opacity-[0.03] pointer-events-none"
+        style={{
+          backgroundImage:
+            "repeating-linear-gradient(0deg, transparent, transparent 49px, var(--c-ink) 49px, var(--c-ink) 50px), repeating-linear-gradient(90deg, transparent, transparent 49px, var(--c-ink) 49px, var(--c-ink) 50px)",
+          backgroundSize: "50px 50px",
+        }}
+      />
+
+      {/* Decorative Logo Background */}
+      <div className="absolute -right-8 -bottom-8 w-40 h-40 md:w-64 md:h-64 opacity-[0.05] pointer-events-none rotate-12">
+        <SiteLogo className="w-full h-full" />
       </div>
 
-      {/* Row 2: Payment Methods */}
-      <div className="py-8 group cursor-default bg-black/20">
-        <div className="max-w-4xl mx-auto px-6">
-          <div className="flex items-center gap-4 text-[10px] font-black uppercase mb-4 opacity-40">
-            <ShieldCheck className="w-4 h-4 text-[var(--c-lime)]" />
-            {t("Secure Payments", "طرق دفع آمنة")}
-            <div className="flex-1 h-[1px] bg-white/10" />
-          </div>
-          
-          <div className="flex flex-row justify-center items-center gap-10 md:gap-24 px-4 overflow-visible">
-            {payments.map((p, i) => (
-              <div 
-                key={i} 
-                className="flex flex-col items-center justify-center gap-2 opacity-60 hover:opacity-100 transition-opacity flex-1"
-              >
-                <div className="h-10 md:h-12 flex items-center justify-center">
-                  {p.icon}
-                </div>
-                <span className="text-[7px] md:text-[10px] font-black uppercase tracking-tighter text-center whitespace-nowrap">{p.name}</span>
-              </div>
-            ))}
-          </div>
+      <div className="absolute -left-8 -top-8 w-32 h-32 md:w-48 md:h-48 opacity-[0.03] pointer-events-none -rotate-12">
+        <SiteLogo className="w-full h-full" />
+      </div>
 
-          <div className="flex flex-col md:flex-row justify-center items-center gap-4 mt-10">
-            <div className="inline-flex items-center gap-3 px-4 py-2.5 bg-white border-4 border-[var(--c-ink)] shadow-[4px_4px_0px_var(--c-purple)] rounded-sm relative">
-              <div className="absolute -top-3 -right-3 w-6 h-6 bg-[var(--c-lime)] border-2 border-[var(--c-ink)] flex items-center justify-center -rotate-12">
-                <Zap className="w-3.5 h-3.5 text-[var(--c-ink)] animate-pulse" />
+      {/* Achievement Stats - Compact Integrated Flow */}
+      <div className="max-w-4xl mx-auto px-6 relative z-10">
+        <div className="flex flex-row justify-center items-center gap-16 md:gap-48">
+          {stats.map((s, i) => (
+            <div key={i} className="flex flex-col items-center justify-center group">
+              <span className="text-4xl md:text-7xl font-extrabold text-[var(--c-orange)] group-hover:scale-105 transition-transform tracking-tight">
+                <AnimatedCounter target={s.val} suffix="+" />
+              </span>
+              <div className="flex flex-col items-center mt-1">
+                <span className="text-[11px] md:text-[14px] font-bold uppercase tracking-[0.2em] text-black/80">
+                  {s.label}
+                </span>
+                <span className="text-[8px] md:text-[10px] font-medium uppercase tracking-widest text-black/40 -mt-0.5">
+                  {s.note}
+                </span>
               </div>
-              <p className="text-[10px] md:text-[12px] font-black uppercase tracking-widest text-[var(--c-ink)]">
-                {t("All payment methods in the Arab world are available", "جميع طرق الدفع في الوطن العربي متاحة")}
-              </p>
             </div>
-            
-            <button 
-              onClick={() => window.dispatchEvent(new CustomEvent('open-faq', { detail: { topic: 'payment' } }))}
-              className="bg-[var(--c-orange)] text-[var(--c-ink)] px-4 py-2 border-4 border-[var(--c-ink)] shadow-[4px_4px_0px_#000] text-[10px] font-black uppercase hover:translate-y-1 hover:shadow-none transition-all cursor-pointer"
-            >
-              {t("I didn't find my method", "لم أجد محفظتي")}
-            </button>
-          </div>
+          ))}
         </div>
       </div>
     </section>

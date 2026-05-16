@@ -1,34 +1,38 @@
+import React, { Suspense, lazy } from 'react';
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Route, Routes, useLocation } from "react-router-dom";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import Index from "./pages/Index";
-import GamesPage from "./pages/GamesPage";
-import GameDetailPage from "./pages/GameDetailPage";
-import NotFound from "./pages/NotFound";
+
+const Index = lazy(() => import("./pages/Index"));
+const GamesPage = lazy(() => import("./pages/GamesPage"));
+const GameDetailPage = lazy(() => import("./pages/GameDetailPage"));
+const NotFound = lazy(() => import("./pages/NotFound"));
+const ProfilePage = lazy(() => import("./pages/ProfilePage"));
+const CommunityPage = lazy(() => import("./pages/CommunityPage"));
+const AdminDashboard = lazy(() => import("./pages/AdminDashboard"));
+const BuyGemsPage = lazy(() => import("./pages/BuyGemsPage"));
+const MonthlyStorePage = lazy(() => import("./pages/MonthlyStorePage"));
+
 import { LangProvider } from "@/components/ControlledChaos/LangContext";
 import { LoginProvider } from "@/components/ControlledChaos/LoginContext";
 import { LoginModal } from "@/components/ControlledChaos/LoginModal";
 import { LogoutConfirmModal } from "@/components/ControlledChaos/LogoutConfirmModal";
 import { FaqChatWidget } from "@/components/ControlledChaos/FaqChatWidget";
 import { LivePurchases } from "@/components/ControlledChaos/LivePurchases";
-import ProfilePage from "./pages/ProfilePage";
 import { CommunityProvider } from "@/components/ControlledChaos/CommunityContext";
 import { NotificationProvider } from "@/components/ControlledChaos/NotificationContext";
 import { ComplaintProvider } from "@/components/ControlledChaos/ComplaintContext";
 import { GamesProvider } from "@/components/ControlledChaos/GamesContext";
 import { SettingsProvider } from "@/components/ControlledChaos/SettingsContext";
 import { WalletProvider } from "@/components/ControlledChaos/WalletContext";
-import CommunityPage from "./pages/CommunityPage";
-import AdminDashboard from "./pages/AdminDashboard";
-import BuyGemsPage from "./pages/BuyGemsPage";
-import MonthlyStorePage from "./pages/MonthlyStorePage";
 import { AdminStatusProvider, useAdminStatus } from "@/components/ControlledChaos/AdminStatusContext";
 import { AdminFinanceProvider } from "@/components/ControlledChaos/AdminFinanceContext";
 import { OrderProvider } from "@/components/ControlledChaos/OrderContext";
 import { MonthlyStoreProvider } from "@/components/ControlledChaos/MonthlyStoreContext";
 import { StoryViewer } from "@/components/ControlledChaos/StoryViewer";
+import { BannersProvider } from "@/components/ControlledChaos";
 
 const StoryViewerWrapper = () => {
   const { isViewerOpen, closeViewer } = useAdminStatus();
@@ -66,6 +70,7 @@ const queryClient = new QueryClient();
 import { OnboardingTutorial } from "@/components/ControlledChaos/OnboardingTutorial";
 
 import { CouponProvider } from "@/components/ControlledChaos/CouponContext";
+import { PageTransitionLoader } from "@/components/ControlledChaos";
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
@@ -74,48 +79,58 @@ const App = () => (
       <Sonner />
       <LangProvider>
         <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+        <PageTransitionLoader />
         <SettingsProvider>
+        <BannersProvider>
         <GamesProvider>
-          <NotificationProvider>
-            <LoginProvider>
-              <CouponProvider>
-              <WalletProvider>
-                <CommunityProvider>
-                  <ComplaintProvider>
-                  <AdminStatusProvider>
-                    <OrderProvider>
-                    <AdminFinanceProvider>
-                    <MonthlyStoreProvider>
-                    <MaintenanceWrapper>
-                      <Routes>
-                        <Route path="/" element={<Index />} />
-                        <Route path="/games" element={<GamesPage />} />
-                        <Route path="/game/:slug" element={<GameDetailPage />} />
-                        <Route path="/profile" element={<ProfilePage />} />
-                        <Route path="/community" element={<CommunityPage />} />
-                        <Route path="/admin" element={<AdminDashboard />} />
-                        <Route path="/buy-gems" element={<BuyGemsPage />} />
-                        <Route path="/monthly-store" element={<MonthlyStorePage />} />
-                        <Route path="*" element={<NotFound />} />
-                      </Routes>
-                      <OnboardingTutorial />
-                      <LoginModal />
-                      <LogoutConfirmModal />
-                      <FaqChatWidget />
-                      <LivePurchases />
-                      <StoryViewerWrapper />
-                    </MaintenanceWrapper>
-                    </MonthlyStoreProvider>
-                  </AdminFinanceProvider>
-                  </OrderProvider>
-                  </AdminStatusProvider>
-                </ComplaintProvider>
-              </CommunityProvider>
-              </WalletProvider>
-              </CouponProvider>
-            </LoginProvider>
-          </NotificationProvider>
+          <CommunityProvider>
+            <NotificationProvider>
+              <LoginProvider>
+                <CouponProvider>
+                <WalletProvider>
+                    <ComplaintProvider>
+                    <AdminStatusProvider>
+                      <OrderProvider>
+                      <AdminFinanceProvider>
+                      <MonthlyStoreProvider>
+                      <MaintenanceWrapper>
+                        <Suspense fallback={
+                          <div className="h-screen w-screen flex flex-col items-center justify-center bg-[var(--c-bg)]">
+                            <div className="w-16 h-16 border-4 border-black border-t-[var(--c-orange)] animate-spin mb-4"></div>
+                            <span className="text-black font-black tracking-widest uppercase">LOADING...</span>
+                          </div>
+                        }>
+                          <Routes>
+                            <Route path="/" element={<Index />} />
+                            <Route path="/games" element={<GamesPage />} />
+                            <Route path="/game/:slug" element={<GameDetailPage />} />
+                            <Route path="/profile" element={<ProfilePage />} />
+                            <Route path="/community" element={<CommunityPage />} />
+                            <Route path="/admin" element={<AdminDashboard />} />
+                            <Route path="/buy-gems" element={<BuyGemsPage />} />
+                            <Route path="/monthly-store" element={<MonthlyStorePage />} />
+                            <Route path="*" element={<NotFound />} />
+                          </Routes>
+                        </Suspense>
+                        <OnboardingTutorial />
+                        <LoginModal />
+                        <LogoutConfirmModal />
+                        <FaqChatWidget />
+                        <LivePurchases />
+                        <StoryViewerWrapper />
+                      </MaintenanceWrapper>
+                      </MonthlyStoreProvider>
+                    </AdminFinanceProvider>
+                    </OrderProvider>
+                    </AdminStatusProvider>
+                  </ComplaintProvider>
+                </WalletProvider>
+                </CouponProvider>
+              </LoginProvider>
+            </NotificationProvider>
+          </CommunityProvider>
         </GamesProvider>
+        </BannersProvider>
         </SettingsProvider>
         </BrowserRouter>
       </LangProvider>
